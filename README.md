@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>واجهة عرض رقمية تفاعلية للعملاء ونظام إداري متكامل لحجوزات ومعارض السيارات</b><br>
+  <b>واجهة عرض رقمية تفاعلية للعملاء ونظام إداري متكامل لحجوزات </b><br>
   Interactive Customer Vehicle Browsing & Comprehensive Rental Management System.
 </p>
 
@@ -48,7 +48,7 @@
 ## 📂 هيكلية المشروع | Directory Structure
 
 ```files
-Final_System/
+System/
 ├── admin/                    # لوحة التحكم الإدارية وواجهاتها
 │   ├── assets/               # ملفات التنسيق SCSS/CSS والسكربتات والصور
 │   ├── dashboardadd.html     # إضافة سيارة جديدة
