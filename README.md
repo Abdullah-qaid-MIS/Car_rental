@@ -48,7 +48,7 @@
 ## 📂 هيكلية المشروع | Directory Structure
 
 ```files
-Final_System/
+System/
 ├── admin/                    # لوحة التحكم الإدارية وواجهاتها
 │   ├── assets/               # ملفات التنسيق SCSS/CSS والسكربتات والصور
 │   ├── dashboardadd.html     # إضافة سيارة جديدة
