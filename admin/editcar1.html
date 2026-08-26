@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل بيانات السيارة - أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboardadd.css?v=2.0">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-overlay"></div>
+
+    <div class="container">
+        <form id="carForm" class="glass-form" method="POST" enctype="multipart/form-data">
+            <h2>تعديل مواصفات السيارة</h2>
+            <p style="opacity: 0.7; margin-top: -10px; margin-bottom: 18px; font-size: 13.5px; text-align: right; color: var(--text-muted);">تحديث البيانات والمواصفات الفنية للسيارة المختارة</p>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>معرف السيارة (تلقائي)</label>
+                    <input type="text" id="car_Id" name="car_Id" readonly>
+                </div>
+                <div class="input-group">
+                    <label>اسم السيارة</label>
+                    <input type="text" id="car_name" name="car_name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>الشركة المصنعة</label>
+                    <input type="text" id="brand" name="brand">
+                </div>
+                <div class="input-group">
+                    <label>الموديل</label>
+                    <input type="text" id="car_model" name="car_model">
+                </div>
+
+                <div class="input-group">
+                    <label>سنة الصنع</label>
+                    <input type="number" id="car_year" name="car_year">
+                </div>
+                <div class="input-group">
+                    <label>اللون</label>
+                    <input type="text" id="color" name="color">
+                </div>
+
+                <div class="input-group">
+                    <label>السعر (لليوم)</label>
+                    <input type="text" id="Price" name="Price">
+                </div>
+                <div class="input-group">
+                    <label>الكمية المتوفرة</label>
+                    <input type="number" id="quantity" name="quantity" min="0" required>
+                </div>
+                <div class="input-group">
+                    <label>رقم اللوحة</label>
+                    <input type="text" id="plate_number" name="plate_number">
+                </div>
+
+                <div class="input-group">
+                    <label>نوع الوقود</label>
+                     <select id="fuel_type" name="fuel_type">
+                         <option value="">اختر النوع</option>
+                         <option value="بترول">بترول</option>
+                         <option value="ديزل">ديزل</option>
+                         <option value="غاز">غاز</option>
+                         <option value="هجين (بترول و غاز)">هجين (بترول و غاز)</option>
+                         <option value="هجين (بترول و كهرباء)">هجين (بترول و كهرباء)</option>
+                         <option value="كهرباء">كهرباء</option>
+                     </select>
+                </div>
+                
+                <div class="input-group">
+                    <label>عدد المقاعد</label>
+                    <input type="number" id="seats" name="seats" min="1" max="50">
+                </div>
+                <div class="input-group">
+                    <label>ناقل الحركة</label>
+                    <select id="transmission" name="transmission">
+                        <option value="أوتوماتيك">أوتوماتيك</option>
+                        <option value="عادي">عادي</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>حالة السيارة</label>
+                    <select id="status" name="status">
+                        <option value="متاح">متاح</option>
+                        <option value="محجوز">محجوز</option>
+                        <option value="خارج الخدمة">خارج الخدمة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>صورة السيارة</label>
+                <div class="file-input-wrapper" onclick="document.getElementById('carImage').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span class="file-custom" id="file-upload-text">اختر صورة جديدة إذا أردت التغيير (أو اسحبها
+                        هنا)</span>
+                    <input type="file" id="carImage" name="car_img" class="file-input" style="display: none;">
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>الوصف</label>
+                <textarea id="description" name="description" rows="4"
+                    placeholder="تفاصيل إضافية عن السيارة..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit btn-update"><i class="fas fa-save"></i> حفظ التغييرات</button>
+                <button type="button" class="btn-cancel" onclick="window.location.href='../config/editcar.html'"><i
+                        class="fas fa-times"></i> إلغاء</button>
+                <button type="button" class="btn-back" onclick="window.location.href='../config/dashboard.html'"><i
+                        class="fas fa-arrow-right"></i> رجوع</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="editcar1.js"></script>
+    <script>
+        // التحديث البصري الفوري عند اختيار صورة جديدة
+        document.getElementById('carImage').addEventListener('change', function () {
+            const fileText = document.getElementById('file-upload-text');
+            if (this.files && this.files.length > 0) {
+                fileText.style.color = '#00b375';
+                fileText.style.fontWeight = 'bold';
+            } else {
+                fileText.style.color = '#334155';
+                fileText.style.fontWeight = 'normal';
+            }
+        });
+    </script>
+<script src="assets/js/i18n.js"></script>
+</body>
+
+</html>

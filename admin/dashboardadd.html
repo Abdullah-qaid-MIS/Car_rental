@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة سيارة جديدة - أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboardadd.css?v=2.0">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-overlay"></div>
+
+    <div class="container">
+        <form id="addCarForm" class="glass-form" action="../config/dashboardadd.php" method="POST"
+            enctype="multipart/form-data">
+            <h2>بيانات السيارة الجديدة</h2>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>اسم السيارة</label>
+                    <input type="text" name="car_name" placeholder="مثلاً: تويوتا لاند كروزر" required>
+                </div>
+
+                <div class="input-group">
+                    <label>الشركة المصنعة</label>
+                    <input type="text" name="brand" placeholder="مثلاً: Toyota" required>
+                </div>
+
+                <div class="input-group">
+                    <label>الموديل</label>
+                    <input type="text" name="car_model" placeholder="مثلاً: GXR" required>
+                </div>
+
+                <div class="input-group">
+                    <label>سنة الصنع</label>
+                    <input type="number" name="car_year" min="1900" max="2027" placeholder="2024" required>
+                </div>
+
+                <div class="input-group">
+                    <label>اللون</label>
+                    <input type="text" name="color" placeholder="مثلاً: أبيض لؤلؤي">
+                </div>
+
+                <div class="input-group">
+                    <label>السعر (لليوم)</label>
+                    <input type="number" name="price" step="0.01" placeholder="0.00" required>
+                </div>
+
+                <div class="input-group">
+                    <label>رقم اللوحة</label>
+                    <input type="text" name="plate_number" placeholder="أ ب ج 1234" required>
+                </div>
+
+                <div class="input-group">
+                    <label>نوع الوقود</label>
+                     <select name="fuel_type" required>
+                         <option value="" disabled selected>اختر النوع</option>
+                         <option value="بترول">بترول</option>
+                         <option value="ديزل">ديزل</option>
+                         <option value="غاز">غاز</option>
+                         <option value="هجين (بترول و غاز)">هجين (بترول و غاز)</option>
+                         <option value="هجين (بترول و كهرباء)">هجين (بترول و كهرباء)</option>
+                         <option value="كهرباء">كهرباء</option>
+                     </select>
+                </div>
+
+                <div class="input-group">
+                    <label>عدد المقاعد</label>
+                    <input type="number" name="seats" min="1" max="50" placeholder="مثلاً: 4" required>
+                </div>
+
+                <div class="input-group">
+                    <label>ناقل الحركة</label>
+                    <select name="transmission" required>
+                        <option value="" disabled selected>اختر النوع</option>
+                        <option value="أوتوماتيك">أوتوماتيك</option>
+                        <option value="عادي">عادي</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>حالة السيارة</label>
+                    <select name="status" required>
+                        <option value="متاح">متاح</option>
+                        <option value="محجوز">محجوز</option>
+                        <option value="خارج الخدمة">خارج الخدمة</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>الكمية المتوفرة</label>
+                    <input type="number" name="quantity" min="0" placeholder="1" value="1" required>
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>صورة السيارة</label>
+                <div class="file-input-wrapper" onclick="document.getElementById('car_img_input').click()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span id="file-upload-text">اسحب وأفلت صورة السيارة هنا أو انقر للتصفح واختيارها</span>
+                    <input type="file" id="car_img_input" name="car_img" accept="image/*" class="file-input"
+                        style="display: none;" onchange="updateFileName(this)">
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>الوصف</label>
+                <textarea name="description" rows="3" placeholder="تفاصيل إضافية عن السيارة..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit"><i class="fas fa-save"></i> حفظ البيانات</button>
+                <button type="button" class="btn-cancel" onclick="window.history.back()"><i class="fas fa-times"></i>
+                    إلغاء</button>
+                <button type="button" class="btn-back" onclick="window.location.href='../config/dashboard.html'"><i
+                        class="fas fa-arrow-right"></i> رجوع</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="dashboardadd.js"></script>
+    <script>
+        function updateFileName(input) {
+            const textSpan = document.getElementById('file-upload-text');
+            if (input.files && input.files.length > 0) {
+                textSpan.textContent = "تم اختيار الصورة بنجاح: " + input.files[0].name;
+                textSpan.style.color = "#00b375";
+                textSpan.style.fontWeight = "bold";
+            } else {
+                textSpan.textContent = "اسحب وأفلت صورة السيارة هنا أو انقر للتصفح واختيارها";
+                textSpan.style.color = "#334155";
+                textSpan.style.fontWeight = "normal";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const msg = urlParams.get('msg');
+            if (msg === 'error') {
+                Swal.fire({
+                    title: 'خطأ في الحفظ!',
+                    text: 'فشل في إضافة السيارة. يرجى التأكد من أن جميع البيانات صحيحة ورقم اللوحة غير مكرر.',
+                    icon: 'error',
+                    confirmButtonText: 'حسناً',
+                    background: '#0f172a',
+                    color: '#fff',
+                    iconColor: '#ff4757',
+                    customClass: {
+                        popup: 'swal2-glass-style'
+                    }
+                });
+            }
+        });
+    </script>
+<script src="assets/js/i18n.js"></script>
+</body>
+
+</html>

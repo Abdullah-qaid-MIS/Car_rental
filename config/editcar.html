@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة السيارات | أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../admin/assets/fontawesome/css/all.min.css">
+    <style>
+        :root { 
+            --primary-green: #01d28e;
+            --primary-green-hover: #00e575;
+            --dark-green: #00b375;
+            --bg-light: #f4f6f9;
+            --card-white: rgba(255, 255, 255, 0.88);
+            --text-charcoal: #000000;
+            --text-muted: #334155;
+            --border-gray: #cbd5e1;
+            --input-bg: #ffffff;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: var(--bg-light); 
+            color: var(--text-charcoal); 
+            min-height: 100vh; 
+            padding: 40px 20px; 
+            position: relative; 
+            overflow-x: hidden; 
+        }
+        
+        /* Backdrop vignette overlay with beautiful cars wallpaper */
+        .bg-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: radial-gradient(circle at center, rgba(15, 20, 28, 0.4) 0%, rgba(15, 20, 28, 0.9) 100%), 
+                        url('../admin/5994592237532155077_121.jpg') no-repeat center center/cover; 
+            z-index: -1; 
+            opacity: 0.9; 
+            transition: 0.3s;
+        }
+
+        .container { max-width: 1350px; margin: 0 auto; z-index: 1; }
+
+        /* Traditional solid-white Header with signature green frame */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 40px; 
+            border-radius: 12px; 
+            border: 2.5px solid var(--primary-green); 
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 800; 
+            color: var(--text-charcoal);
+        }
+        .header h1 span { color: #01d28e; text-shadow: 0 0 10px rgba(1, 210, 142, 0.15); }
+
+        .btn-group { display: flex; gap: 15px; }
+        
+        .btn { 
+            padding: 12px 24px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            text-decoration: none; 
+            transition: 0.25s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 14.5px;
+        }
+        
+        .btn-back { 
+            border: 1.5px solid #00b375; 
+            background: #00b375; 
+            color: #ffffff; 
+        }
+        .btn-back:hover { 
+            background: #008a5c; 
+            border-color: #008a5c;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 179, 117, 0.3);
+        }
+
+        /* Solid clean Table Card Plaque */
+        .glass-card { 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2.5px solid var(--primary-green); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); 
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        thead { background: rgba(244, 250, 246, 0.7); }
+        
+        th { 
+            padding: 22px 20px; 
+            font-weight: 800; 
+            color: var(--text-charcoal); 
+            border-bottom: 2px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            font-size: 15px; 
+        }
+        th:last-child {
+            border-left: none;
+        }
+        
+        td { 
+            padding: 16px 20px; 
+            border-bottom: 1px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            transition: 0.25s; 
+            font-size: 15px; 
+            color: var(--text-charcoal);
+            font-weight: 600;
+        }
+        td:last-child {
+            border-left: none;
+        }
+        
+        tr:hover td { background: rgba(244, 250, 246, 0.6); }
+
+        /* Emerald Frame car avatar */
+        .car-img { 
+            width: 100px; 
+            height: 65px; 
+            border-radius: 6px; 
+            object-fit: cover; 
+            border: 2px solid var(--primary-green); 
+            padding: 1px; 
+            box-shadow: 0 3px 6px rgba(1, 210, 142, 0.1);
+            transition: 0.25s ease;
+        }
+        tr:hover .car-img { 
+            transform: scale(1.05);
+            box-shadow: 0 5px 12px rgba(1, 210, 142, 0.25);
+        }
+        
+        /* Custom Status Badges */
+        .status-badge { 
+            padding: 6px 15px; 
+            border-radius: 50px; 
+            font-size: 12.5px; 
+            font-weight: 800; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 6px; 
+        }
+        .status-available { 
+            background: #eafaf1; 
+            color: #16a34a; 
+            border: 1.5px solid #bbf7d0; 
+        }
+        .status-booked { 
+            background: #fefbeb; 
+            color: #d4af37; 
+            border: 1.5px solid #fef08a; 
+        }
+        .status-maintenance { 
+            background: #fdf2f2; 
+            color: #991b1b; 
+            border: 1.5px solid #fecaca; 
+        }
+
+        /* Classic price tags */
+        .price-tag { 
+            font-weight: 800; 
+            color: var(--dark-green); 
+            font-size: 16px; 
+        }
+        .price-tag small { 
+            font-size: 12px; 
+            color: var(--text-muted); 
+            margin-right: 4px; 
+            font-weight: bold;
+        }
+
+        .action-btns { display: flex; gap: 8px; }
+        
+        .action-btn { 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            border: none; 
+            cursor: pointer; 
+            transition: 0.25s ease; 
+            font-size: 12.5px; 
+            font-weight: 850; 
+            text-decoration: none; 
+        }
+        
+        .btn-edit { 
+            background: #f8f9fa; 
+            color: #4a5568; 
+            border: 1.5px solid var(--border-gray); 
+        }
+        .btn-edit:hover { 
+            background: #edf2f7; 
+            color: var(--primary-green);
+            border-color: var(--primary-green);
+            transform: translateY(-1px);
+        }
+        
+        .btn-delete { 
+            background: #fff5f5; 
+            border: 1.5px solid #feb2b2; 
+            color: #c53030; 
+        }
+        .btn-delete:hover { 
+            background: #c53030; 
+            color: white; 
+            border-color: #c53030;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(197, 48, 48, 0.15);
+        }
+
+        /* Floating dynamic alert box */
+        .msg-alert { 
+            position: fixed; 
+            top: 40px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            padding: 15px 30px; 
+            border-radius: 8px; 
+            z-index: 9999; 
+            animation: slideDown 0.5s ease; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            display: none; 
+            font-weight: 800;
+            color: white;
+        }
+        
+        @keyframes slideDown { 
+            from { top: -100px; opacity: 0; } 
+            to { top: 40px; opacity: 1; } 
+        }
+
+        /* Mobile Card Grid Styles */
+        @media (max-width: 768px) {
+            .desktop-table { display: none !important; }
+            .mobile-grid { display: grid !important; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+            .glass-card { background: transparent; border: none; padding: 0; box-shadow: none; }
+        }
+        @media (min-width: 769px) {
+            .desktop-table { display: table; }
+            .mobile-grid { display: none !important; }
+        }
+
+        .car-card-mobile {
+            background: var(--card-white);
+            border: 1.5px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .car-card-mobile .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 10px;
+        }
+        .car-card-mobile .card-body {
+            display: flex;
+            gap: 15px;
+        }
+        .car-card-mobile .card-img-container img {
+            width: 100px;
+            height: 70px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid var(--primary-green);
+        }
+        .car-card-mobile .card-info p {
+            margin-bottom: 5px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+        .car-card-mobile .card-info i {
+            color: var(--primary-green);
+            width: 20px;
+        }
+        .car-card-mobile .card-footer {
+            border-top: 1px solid var(--border-gray);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 20px 10px; }
+            .header { padding: 15px 25px; flex-direction: column; gap: 15px; text-align: center; }
+            .glass-card { padding: 15px; overflow-x: auto; }
+            table { min-width: 850px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <div id="alertBox" class="msg-alert"></div>
+
+        <header class="header">
+            <h1>إدارة <span>السيارات</span></h1>
+            <div class="btn-group">
+                <a href="dashboard.html" class="btn btn-back"><i class="fas fa-arrow-right"></i> رجوع للوحة التحكم</a>
+            </div>
+        </header>
+
+        <div class="glass-card">
+            <table class="desktop-table">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">السيارة</th>
+                        <th>الاسم والموديل</th>
+                        <th>السنة</th>
+                        <th>الكمية</th>
+                        <th>رقم اللوحة</th>
+                        <th>التفاصيل</th>
+                        <th>السعر اليومي</th>
+                        <th style="white-space: nowrap;">الوقت المتبقي</th>
+                        <th>الحالة</th>
+                        <th style="white-space: nowrap; width: 140px;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="carsTableBody">
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">جاري تحميل السيارات...</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="mobile-grid" id="carsGridBody" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../admin/assets/js/system-alerts.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Check for success messages in query string
+            const urlParams = new URLSearchParams(window.location.search);
+            const msg = urlParams.get('msg');
+            if (msg) {
+                let alertText = '';
+                let alertBg = '';
+                if (msg === 'deleted') {
+                    alertText = '<i class="fas fa-check-circle"></i> تم حذف السيارة بنجاح!';
+                    alertBg = 'rgba(22, 163, 74, 0.95)';
+                } else if (msg === 'error') {
+                    alertText = '<i class="fas fa-exclamation-triangle"></i> فشل الحذف! السيارة مرتبطة بحجوزات نشطة.';
+                    alertBg = 'rgba(153, 27, 27, 0.95)';
+                } else if (msg === 'success') {
+                    alertText = '<i class="fas fa-check-circle"></i> تم حفظ بيانات السيارة بنجاح!';
+                    alertBg = 'rgba(22, 163, 74, 0.95)';
+                }
+                
+                if (alertText) {
+                    $('#alertBox').html(alertText).css({
+                        'background': alertBg,
+                        'border': '1px solid rgba(255,255,255,0.1)'
+                    }).fadeIn(500);
+                    setTimeout(() => { $('#alertBox').fadeOut(500); }, 3000);
+                }
+            }
+
+            function fetchCars() {
+                $.ajax({
+                    url: 'api_cars.php',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            let html = '';
+                            let gridHtml = '';
+                            if (response.cars.length > 0) {
+                                response.cars.forEach(row => {
+                                    let statusClass = 'status-available';
+                                    let displayStatus = row.status;
+                                    
+                                    if(row.status === 'محجوز') {
+                                        if (row.is_expired) {
+                                            statusClass = 'status-maintenance';
+                                            displayStatus = 'انتهت المدة';
+                                        } else {
+                                            statusClass = 'status-booked';
+                                        }
+                                    } else if(row.status === 'خارج الخدمة') {
+                                        statusClass = 'status-maintenance';
+                                    }
+
+                                    let remainingHtml = '<span style="opacity: 0.5; font-size: 14px;">-</span>';
+                                    if (row.status === 'محجوز' && row.remaining_seconds !== null) {
+                                        if (row.is_expired) {
+                                            remainingHtml = '<span style="color: #dc2626; font-weight: bold; font-size: 13px; background: #fef2f2; padding: 4px 8px; border-radius: 6px; border: 1px solid #fecaca; white-space: nowrap;"><i class="fas fa-clock"></i> منتهي</span>';
+                                        } else {
+                                            let days = Math.floor(row.remaining_seconds / (3600 * 24));
+                                            let hours = Math.floor((row.remaining_seconds % (3600 * 24)) / 3600);
+                                            let timeStr = '';
+                                            if (days > 0) timeStr += days + ' يوم ';
+                                            if (hours > 0) timeStr += hours + ' ساعة';
+                                            if (days == 0 && hours == 0) timeStr = 'أقل من ساعة';
+                                            
+                                            remainingHtml = `<span style="color: #d97706; font-weight: bold; font-size: 13px; background: #fffbeb; padding: 4px 8px; border-radius: 6px; border: 1px solid #fde047; white-space: nowrap;"><i class="fas fa-hourglass-half"></i> ${timeStr}</span>`;
+                                        }
+                                    }
+
+                                    html += `
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <img src="${row.car_img_base64}" class="car-img">
+                                            </td>
+                                            <td>
+                                                <div style="font-weight: 700; color: var(--text-charcoal); font-size: 15px;">${row.car_name}</div>
+                                                <div style="font-size: 12.5px; color: var(--text-muted); opacity: 0.85;">${row.car_model}</div>
+                                            </td>
+                                            <td style="font-weight: 700;">${row.car_year}</td>
+                                            <td style="font-weight: 800; color: var(--dark-gold); font-size: 15.5px;">${row.quantity}</td>
+                                            <td><span style="background: #faf7f2; border: 1px solid var(--border-bronze); padding: 4px 10px; border-radius: 6px; font-family: monospace; font-weight: 700; color: var(--text-charcoal);">${row.plate_number}</span></td>
+                                            <td style="font-size: 13px; color: var(--text-muted);">
+                                                <div><i class="fas fa-users" style="color:var(--primary-green)"></i> ${row.seats || 4} مقاعد</div>
+                                                <div style="margin-top:4px;"><i class="fas fa-cogs" style="color:var(--primary-green)"></i> ${row.transmission || 'أوتوماتيك'}</div>
+                                            </td>
+                                            <td><span class="price-tag">${Number(row.Price).toLocaleString()} <small>ر.س</small></span></td>
+                                            <td style="white-space: nowrap;">${remainingHtml}</td>
+                                            <td>
+                                                <span class="status-badge ${statusClass}">${displayStatus}</span>
+                                            </td>
+                                            <td>
+                                                <div class="action-btns">
+                                                    ${row.is_expired ? `<button onclick="returnCar(${row.car_Id}, ${row.active_booking_id})" class="action-btn" style="background:#fffbeb; color:#d97706; border:1.5px solid #fde047;"><i class="fas fa-undo"></i> إرجاع</button>` : ''}
+                                                    ${response.perms && response.perms.cars_edit == 1 ? `<a href="../admin/editcar1.html?id=${row.car_Id}" class="action-btn btn-edit"><i class="fas fa-edit"></i> تعديل</a>` : ''}
+                                                    ${response.perms && response.perms.cars_delete == 1 ? `<button onclick="confirmDelete(${row.car_Id})" class="action-btn btn-delete"><i class="fas fa-trash-alt"></i> حذف</button>` : ''}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                    
+                                    gridHtml += `
+                                        <div class="car-card-mobile">
+                                            <div class="card-header">
+                                                <div>
+                                                    <div style="font-weight: 800; color: var(--text-charcoal); font-size: 16px;">${row.car_name}</div>
+                                                    <div style="font-size: 13px; color: var(--text-muted);">${row.car_model} - ${row.car_year}</div>
+                                                </div>
+                                                <span class="status-badge ${statusClass}" style="font-size: 11px;">${displayStatus}</span>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="card-img-container">
+                                                    <img src="${row.car_img_base64}" alt="${row.car_name}">
+                                                    <div style="margin-top: 5px; text-align: center; font-weight: bold; color: var(--text-charcoal); font-size: 14px;">
+                                                        الكمية: ${row.quantity}
+                                                    </div>
+                                                </div>
+                                                <div class="card-info">
+                                                    <p><i class="fas fa-hashtag"></i> <strong>اللوحة:</strong> <span style="background: #faf7f2; border: 1px solid var(--border-bronze); padding: 2px 6px; border-radius: 4px; font-family: monospace;">${row.plate_number}</span></p>
+                                                    <p><i class="fas fa-users"></i> ${row.seats || 4} مقاعد</p>
+                                                    <p><i class="fas fa-cogs"></i> ${row.transmission || 'أوتوماتيك'}</p>
+                                                    <p><i class="fas fa-money-bill-wave"></i> <strong>السعر:</strong> <span class="price-tag">${Number(row.Price).toLocaleString()} <small>ر.س</small></span></p>
+                                                    <p><i class="fas fa-hourglass-half"></i> <strong>المتبقي:</strong> ${remainingHtml}</p>
+                                                </div>
+                                            </div>
+                                            <div class="card-footer">
+                                                <div class="action-btns" style="width: 100%; justify-content: space-between;">
+                                                    ${row.is_expired ? `<button onclick="returnCar(${row.car_Id}, ${row.active_booking_id})" class="action-btn" style="flex:1; justify-content:center; background:#fffbeb; color:#d97706; border:1.5px solid #fde047;"><i class="fas fa-undo"></i> إرجاع</button>` : ''}
+                                                    ${response.perms && response.perms.cars_edit == 1 ? `<a href="../admin/editcar1.html?id=${row.car_Id}" class="action-btn btn-edit" style="flex:1; justify-content:center;"><i class="fas fa-edit"></i> تعديل</a>` : ''}
+                                                    ${response.perms && response.perms.cars_delete == 1 ? `<button onclick="confirmDelete(${row.car_Id})" class="action-btn btn-delete" style="flex:1; justify-content:center;"><i class="fas fa-trash-alt"></i> حذف</button>` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                html = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: var(--text-muted);">لا توجد سيارات حالياً في الأسطول.</td></tr>';
+                                gridHtml = '<div style="text-align: center; padding: 40px; color: var(--text-charcoal); font-weight: bold; background: var(--card-white); border-radius: 12px;">لا توجد سيارات حالياً في الأسطول.</div>';
+                            }
+                            $('#carsTableBody').html(html);
+                            $('#carsGridBody').html(gridHtml);
+                        } else {
+                            $('#carsTableBody').html(`<tr><td colspan="10" style="text-align: center; padding: 40px; color: #991b1b;">خطأ في تحميل البيانات: ${response.message}</td></tr>`);
+                        }
+                    },
+                    error: function() {
+                        $('#carsTableBody').html('<tr><td colspan="10" style="text-align: center; padding: 40px; color: #991b1b;">حدث خطأ في الاتصال بالخادم.</td></tr>');
+                    }
+                });
+            }
+
+            fetchCars();
+        });
+
+        function confirmDelete(id) {
+            if (typeof window.showConfirm === 'function') {
+                window.showConfirm({
+                    title: 'حذف السيارة',
+                    text: 'هل أنت متأكد من حذف هذه السيارة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+                    icon: 'fa-trash-alt',
+                    confirmText: 'حذف الآن',
+                    cancelText: 'إلغاء',
+                    confirmColor: '#dc2626',
+                    onConfirm: () => {
+                        window.location.href = 'delete_car.php?id=' + id;
+                    }
+                });
+            } else {
+                if (confirm('هل أنت متأكد من حذف هذه السيارة نهائياً؟')) {
+                    window.location.href = 'delete_car.php?id=' + id;
+                }
+            }
+        }
+
+        function returnCar(carId, bookingId) {
+            if (typeof window.showConfirm === 'function') {
+                window.showConfirm({
+                    title: 'إرجاع السيارة',
+                    text: 'هل تم استلام السيارة فعلياً من العميل؟ سيتم تحويل حالة السيارة إلى "متاح".',
+                    icon: 'fa-undo',
+                    confirmText: 'تأكيد الإرجاع',
+                    cancelText: 'إلغاء',
+                    confirmColor: '#d97706',
+                    onConfirm: () => {
+                        processReturn(carId, bookingId);
+                    }
+                });
+            } else {
+                if (confirm('هل تم استلام السيارة فعلياً من العميل؟')) {
+                    processReturn(carId, bookingId);
+                }
+            }
+        }
+
+        function processReturn(carId, bookingId) {
+            $.ajax({
+                url: 'return_car.php',
+                method: 'POST',
+                data: { car_Id: carId, booking_Id: bookingId },
+                success: function(response) {
+                    if (response.success) {
+                        $('#alertBox').html('<i class="fas fa-check-circle"></i> تم إرجاع السيارة بنجاح وتحديث حالتها إلى "متاح"!').css({
+                            'background': 'rgba(22, 163, 74, 0.95)',
+                            'border': '1px solid rgba(255,255,255,0.1)'
+                        }).fadeIn(500);
+                        setTimeout(() => { 
+                            $('#alertBox').fadeOut(500); 
+                            location.reload();
+                        }, 2500);
+                    } else {
+                        $('#alertBox').html('<i class="fas fa-exclamation-triangle"></i> حدث خطأ أثناء إرجاع السيارة: ' + response.message).css({
+                            'background': 'rgba(153, 27, 27, 0.95)',
+                            'border': '1px solid rgba(255,255,255,0.1)'
+                        }).fadeIn(500);
+                        setTimeout(() => { $('#alertBox').fadeOut(500); }, 3500);
+                    }
+                },
+                error: function() {
+                    alert('خطأ في الاتصال بالخادم.');
+                }
+            });
+        }
+    </script>
+<script src="../admin/assets/js/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الرسائل الواردة | أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@500;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../admin/assets/fontawesome/css/all.min.css">
+    <style>
+        :root { 
+            --primary-green: #01d28e;
+            --primary-green-hover: #00e575;
+            --dark-green: #00b375;
+            --bg-light: #f4f6f9;
+            --card-white: rgba(255, 255, 255, 0.88);
+            --text-charcoal: #000000;
+            --text-muted: #334155;
+            --border-gray: #cbd5e1;
+            --input-bg: #ffffff;
+            --status-new: #d4af37;
+            --status-new-bg: rgba(212, 175, 55, 0.1);
+            --status-read: #01d28e;
+            --status-read-bg: rgba(1, 210, 142, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: var(--bg-light); 
+            color: var(--text-charcoal); 
+            min-height: 100vh; 
+            padding: 40px 20px; 
+            position: relative; 
+            overflow-x: hidden; 
+        }
+        
+        .bg-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: radial-gradient(circle at center, rgba(15, 20, 28, 0.4) 0%, rgba(15, 20, 28, 0.9) 100%), 
+                        url('../admin/5994592237532155072_121.jpg') no-repeat center center/cover; 
+            z-index: -1; 
+            opacity: 0.9; 
+            transition: 0.3s;
+        }
+
+        .container { max-width: 1250px; margin: 0 auto; z-index: 1; position: relative; }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 40px; 
+            border-radius: 12px; 
+            border: 2.5px solid var(--primary-green); 
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 800; 
+            color: var(--text-charcoal);
+        }
+        .header h1 span { color: #01d28e; text-shadow: 0 0 10px rgba(1, 210, 142, 0.15); }
+
+        .btn-back { 
+            padding: 12px 25px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            text-decoration: none; 
+            transition: 0.25s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            border: 1.5px solid #00b375; 
+            background: #00b375; 
+            color: #ffffff; 
+            cursor: pointer; 
+        }
+        .btn-back:hover { 
+            background: #008a5c; 
+            border-color: #008a5c;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 179, 117, 0.3);
+        }
+
+        .glass-card { 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2.5px solid var(--primary-green); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); 
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        thead { background: rgba(244, 250, 246, 0.7); }
+        
+        th { 
+            padding: 22px 20px; 
+            font-weight: 800; 
+            color: var(--text-charcoal); 
+            border-bottom: 2px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            font-size: 15px; 
+        }
+        th:last-child {
+            border-left: none;
+        }
+        
+        td { 
+            padding: 16px 20px; 
+            border-bottom: 1px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            transition: 0.25s; 
+            font-size: 15px; 
+            color: var(--text-charcoal);
+            font-weight: 600;
+        }
+        td:last-child {
+            border-left: none;
+        }
+        
+        tr:hover td { background: rgba(244, 250, 246, 0.6); }
+        
+        .sender-avatar { 
+            width: 48px; 
+            height: 48px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 2px solid var(--primary-green); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(1, 210, 142, 0.1);
+            color: var(--primary-green);
+            font-size: 20px;
+        }
+        
+        .info-group { display: flex; flex-direction: column; gap: 4px; }
+        .info-group strong { font-size: 15.5px; color: var(--text-charcoal); }
+        .info-group span { font-size: 12.5px; color: var(--text-muted); opacity: 0.85; font-family: 'Outfit', sans-serif; font-weight: normal; }
+
+        .contact-link { 
+            color: var(--text-charcoal); 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 14.5px; 
+            font-weight: 700;
+            transition: 0.25s ease; 
+        }
+        .contact-link:hover { color: var(--primary-green); }
+        
+        .date-badge { 
+            background: #f4faf6; 
+            color: var(--text-charcoal); 
+            padding: 5px 14px; 
+            border-radius: 6px; 
+            font-size: 13px; 
+            font-weight: 700;
+            border: 1px solid #e1ebe5;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-block;
+            text-align: center;
+        }
+        .status-badge.new {
+            background: var(--status-new-bg);
+            color: var(--status-new);
+            border: 1.5px solid var(--status-new);
+        }
+        .status-badge.read {
+            background: var(--status-read-bg);
+            color: var(--status-read);
+            border: 1.5px solid var(--status-read);
+        }
+
+        .btn-action { 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 850; 
+            transition: 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1.5px solid transparent;
+        }
+        
+        .btn-read { 
+            background: #ecfdf5; 
+            color: #047857; 
+            border-color: #a7f3d0; 
+        }
+        .btn-read:hover { 
+            background: #047857; 
+            color: white; 
+            border-color: #047857;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete { 
+            background: #fff5f5; 
+            color: #c53030; 
+            border-color: #feb2b2; 
+        }
+        .btn-delete:hover { 
+            background: #c53030; 
+            color: white; 
+            border-color: #c53030;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(197, 48, 48, 0.15);
+        }
+
+        .message-text-preview {
+            max-width: 350px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+            color: #000000;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.6); 
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--card-white);
+            margin: 10% auto; 
+            padding: 30px;
+            border: 2px solid var(--primary-green);
+            border-radius: 12px;
+            width: 80%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .close-modal:hover,
+        .close-modal:focus {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: var(--primary-green);
+        }
+
+        .modal-body {
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-charcoal);
+            white-space: pre-wrap;
+        }
+
+        .btn-view { 
+            background: #e0f2fe; 
+            color: #0284c7; 
+            border-color: #bae6fd; 
+        }
+        .btn-view:hover { 
+            background: #0284c7; 
+            color: white; 
+            border-color: #0284c7;
+            transform: translateY(-1px);
+        }
+
+        /* Mobile Card Grid Styles */
+        @media (max-width: 768px) {
+            .desktop-table { display: none !important; }
+            .mobile-grid { display: grid !important; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+            .glass-card { background: transparent; border: none; padding: 0; box-shadow: none; }
+        }
+        @media (min-width: 769px) {
+            .desktop-table { display: table; }
+            .mobile-grid { display: none !important; }
+        }
+
+        .message-card-mobile {
+            background: var(--card-white);
+            border: 1.5px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message-card-mobile .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 10px;
+        }
+        .message-card-mobile .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message-card-mobile .card-info p {
+            margin-bottom: 5px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+        .message-card-mobile .card-info i {
+            color: var(--primary-green);
+            width: 20px;
+        }
+        .message-card-mobile .card-footer {
+            border-top: 1px solid var(--border-gray);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 20px 10px; }
+            .header { padding: 15px 25px; flex-direction: column; gap: 15px; text-align: center; }
+            .glass-card { padding: 15px; overflow-x: auto; }
+            table { min-width: 850px; }
+            .modal-content { width: 95%; margin: 20% auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1>الرسائل <span>الواردة</span></h1>
+            <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-right"></i> رجوع للوحة التحكم</a>
+        </header>
+
+        <div class="glass-card">
+            <table class="desktop-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px; text-align: center;">المرسل</th>
+                        <th>بيانات التواصل</th>
+                        <th>محتوى الرسالة</th>
+                        <th>تاريخ الإرسال</th>
+                        <th>الحالة</th>
+                        <th style="width: 250px;">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="messagesTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 50px; color: var(--text-muted);">جاري تحميل الرسائل...</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="mobile-grid" id="messagesGridBody" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-header">
+                <h2>تفاصيل الرسالة</h2>
+                <div id="modalSenderInfo" style="margin-top: 10px; font-weight: bold; color: var(--text-muted);"></div>
+            </div>
+            <div class="modal-body" id="modalMessageContent"></div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../admin/assets/js/system-alerts.js"></script>
+    <script>
+        let allMessages = [];
+
+        $(document).ready(function() {
+            function fetchMessages() {
+                $.ajax({
+                    url: 'api_contact_messages.php',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            allMessages = response.messages;
+                            let html = '';
+                            let gridHtml = '';
+                            if (response.messages.length > 0) {
+                                response.messages.forEach(row => {
+                                    const regDate = row.created_at ? row.created_at.split(' ')[0] : 'غير معروف';
+                                    const timeStr = row.created_at ? row.created_at.split(' ')[1].substring(0, 5) : '';
+                                    
+                                    const statusClass = row.status === 'new' ? 'new' : 'read';
+                                    const statusText = row.status === 'new' ? 'جديدة' : 'مقروءة';
+                                    
+                                    let readBtn = '';
+                                    if (row.status === 'new') {
+                                        readBtn = `<button onclick="markAsRead(${row.id})" class="btn-action btn-read"><i class="fas fa-check"></i> مقروءة</button>`;
+                                    }
+
+                                    html += `
+                                        <tr>
+                                            <td style="text-align: center; display: flex; justify-content: center; align-items: center; height: 100px;">
+                                                <div class="sender-avatar"><i class="fas fa-user"></i></div>
+                                            </td>
+                                            <td>
+                                                <div class="info-group">
+                                                    <strong>${row.full_name}</strong>
+                                                    <a href="mailto:${row.email}" class="contact-link"><i class="far fa-envelope"></i> ${row.email}</a>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="message-text-preview">${row.message}</div>
+                                            </td>
+                                            <td>
+                                                <span class="date-badge">${regDate} <small style="opacity:0.7;">${timeStr}</small></span>
+                                            </td>
+                                            <td>
+                                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                            </td>
+                                            <td>
+                                                <div style="display: flex; gap: 8px;">
+                                                    <button onclick="viewMessageDetails(${row.id})" class="btn-action btn-view"><i class="fas fa-eye"></i> تفاصيل</button>
+                                                    ${readBtn}
+                                                    <button onclick="confirmDeleteMessage(${row.id})" class="btn-action btn-delete"><i class="fas fa-trash-alt"></i> حذف</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                    
+                                    gridHtml += `
+                                        <div class="message-card-mobile">
+                                            <div class="card-header">
+                                                <div style="display: flex; gap: 10px; align-items: center;">
+                                                    <div class="sender-avatar" style="width: 40px; height: 40px; font-size: 16px;"><i class="fas fa-user"></i></div>
+                                                    <div>
+                                                        <div style="font-weight: 800; color: var(--text-charcoal); font-size: 16px;">${row.full_name}</div>
+                                                        <div style="font-size: 13px; color: var(--text-muted);"><span class="date-badge" style="padding: 2px 8px; font-size: 11px;">${regDate} <small style="opacity:0.7;">${timeStr}</small></span></div>
+                                                    </div>
+                                                </div>
+                                                <span class="status-badge ${statusClass}">${statusText}</span>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="card-info">
+                                                    <p><i class="far fa-envelope"></i> <a href="mailto:${row.email}" style="color: inherit; text-decoration: none;">${row.email}</a></p>
+                                                    <p><strong>الرسالة:</strong></p>
+                                                    <p style="background: rgba(244, 250, 246, 0.7); padding: 10px; border-radius: 8px; border: 1px solid #e1ebe5; font-size: 14px; margin-top: 5px;">${row.message}</p>
+                                                </div>
+                                            </div>
+                                            <div class="card-footer">
+                                                <div class="action-btns" style="width: 100%; display: flex; gap: 10px; justify-content: space-between;">
+                                                    <button onclick="viewMessageDetails(${row.id})" class="btn-action btn-view" style="flex:1; justify-content:center;"><i class="fas fa-eye"></i> تفاصيل</button>
+                                                    ${readBtn ? `<button onclick="markAsRead(${row.id})" class="btn-action btn-read" style="flex:1; justify-content:center;"><i class="fas fa-check"></i> مقروءة</button>` : ''}
+                                                    <button onclick="confirmDeleteMessage(${row.id})" class="btn-action btn-delete" style="flex:1; justify-content:center;"><i class="fas fa-trash-alt"></i> حذف</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                html = `
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding:100px; color: var(--text-muted);">
+                                            <i class="fas fa-envelope-open-text" style="font-size:50px; margin-bottom:20px; color: var(--primary-green);"></i>
+                                            <p>لا توجد رسائل واردة حالياً</p>
+                                        </td>
+                                    </tr>
+                                `;
+                                gridHtml = `
+                                    <div style="text-align:center; padding:100px; color: var(--text-muted); background: var(--card-white); border-radius: 12px;">
+                                        <i class="fas fa-envelope-open-text" style="font-size:50px; margin-bottom:20px; color: var(--primary-green);"></i>
+                                        <p>لا توجد رسائل واردة حالياً</p>
+                                    </div>
+                                `;
+                            }
+                            $('#messagesTableBody').html(html);
+                            $('#messagesGridBody').html(gridHtml);
+                        } else {
+                            $('#messagesTableBody').html(`<tr><td colspan="6" style="text-align: center; padding: 40px; color: #991b1b;">خطأ في تحميل البيانات: ${response.message}</td></tr>`);
+                        }
+                    },
+                    error: function() {
+                        $('#messagesTableBody').html('<tr><td colspan="6" style="text-align: center; padding: 40px; color: #991b1b;">حدث خطأ في الاتصال بالخادم.</td></tr>');
+                    }
+                });
+            }
+
+            // Modal functionality
+            const modal = document.getElementById("messageModal");
+            const span = document.getElementsByClassName("close-modal")[0];
+
+            span.onclick = function() {
+                modal.style.display = "none";
+            }
+
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+
+            window.viewMessageDetails = function(id) {
+                const msg = allMessages.find(m => m.id == id);
+                if (msg) {
+                    $('#modalSenderInfo').text('من: ' + msg.full_name + ' (' + msg.email + ')');
+                    $('#modalMessageContent').text(msg.message);
+                    modal.style.display = "block";
+                    
+                    if (msg.status === 'new') {
+                        markAsRead(id);
+                    }
+                } else {
+                    console.error("Message not found with id:", id, allMessages);
+                }
+            };
+
+            window.markAsRead = function(id) {
+                $.ajax({
+                    url: 'api_contact_messages.php',
+                    method: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ action: 'mark_read', id: id }),
+                    success: function(response) {
+                        if (response.success) {
+                            fetchMessages();
+                            if (typeof window.showAlert === 'function') {
+                                window.showAlert({
+                                    title: 'تم بنجاح',
+                                    text: 'تم تحديد الرسالة كمقروءة.',
+                                    icon: 'success'
+                                });
+                            }
+                        } else {
+                            alert('حدث خطأ: ' + response.message);
+                        }
+                    }
+                });
+            };
+
+            window.confirmDeleteMessage = function(id) {
+                if (typeof window.showConfirm === 'function') {
+                    window.showConfirm({
+                        title: 'حذف الرسالة',
+                        text: 'هل أنت متأكد من حذف هذه الرسالة نهائياً؟',
+                        icon: 'fa-trash',
+                        confirmText: 'حذف الآن',
+                        cancelText: 'إلغاء',
+                        confirmColor: '#dc2626',
+                        onConfirm: () => {
+                            $.ajax({
+                                url: 'api_contact_messages.php',
+                                method: 'POST',
+                                contentType: 'application/json',
+                                data: JSON.stringify({ action: 'delete', id: id }),
+                                success: function(response) {
+                                    if (response.success) {
+                                        fetchMessages();
+                                        window.showAlert({
+                                            title: 'تم الحذف',
+                                            text: 'تم حذف الرسالة بنجاح.',
+                                            icon: 'success'
+                                        });
+                                    } else {
+                                        window.showAlert({
+                                            title: 'خطأ',
+                                            text: response.message,
+                                            icon: 'error'
+                                        });
+                                    }
+                                }
+                            });
+                        }
+                    });
+                } else {
+                    if (confirm('هل أنت متأكد من حذف هذه الرسالة؟')) {
+                        $.ajax({
+                            url: 'api_contact_messages.php',
+                            method: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({ action: 'delete', id: id }),
+                            success: function(response) {
+                                if (response.success) fetchMessages();
+                                else alert(response.message);
+                            }
+                        });
+                    }
+                }
+            };
+
+            fetchMessages();
+        });
+    </script>
+<script src="../admin/assets/js/i18n.js"></script>
+</body>
+</html>

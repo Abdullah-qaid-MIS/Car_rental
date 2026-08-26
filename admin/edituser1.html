@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعديل مستخدم - أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboardadd.css?v=3.0">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    
+    <div class="container">
+        <form id="userForm" class="glass-form">
+            <h2>تعديل حساب المستخدم</h2>
+            <p style="opacity: 0.7; margin-top: -10px; margin-bottom: 18px; font-size: 13.5px; text-align: right; color: var(--text-muted);">تعديل البيانات الأساسية لحساب المستخدم الحالي</p>
+            
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>معرف المستخدم (تلقائي)</label>
+                    <input type="text" id="userId" name="Id" readonly required>
+                </div>
+
+                <div class="input-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="fullName" name="full_name" placeholder="أدخل الاسم الرباعي" required>
+                </div>
+
+                <div class="input-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="userName" name="user_name" placeholder="أدخل اسم المستخدم" required>
+                </div>
+
+                <div class="input-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="email" name="email" placeholder="example@mail.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label>رقم الهاتف</label>
+                    <input type="tel" id="phoneNumber" name="phone_number" placeholder="77xxxxxxx">
+                </div>
+
+                <div class="input-group">
+                    <label>كلمة السر الجديدة (اتركها فارغة للتخطي)</label>
+                    <input type="password" id="password" name="password" placeholder="********">
+                </div>
+
+                <div class="input-group">
+                    <label>حالة الحساب</label>
+                    <select id="isActive" name="is_active" required>
+                        <option value="1">نشط</option>
+                        <option value="0">معطل</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>تاريخ الإنشاء</label>
+                    <input type="text" id="createdAt" readonly style="opacity: 0.6;">
+                </div>
+
+                <div class="input-group">
+                    <label>تاريخ التعديل</label>
+                    <input type="text" id="updatedAt" readonly style="opacity: 0.6;">
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit btn-save"><i class="fas fa-user-edit"></i> حفظ التعديلات</button>
+                <button type="button" class="btn-cancel" onclick="window.location.href='../config/dashborduser.php'"><i class="fas fa-times"></i> إلغاء</button>
+                <button type="button" class="btn-back" onclick="window.location.href='../config/dashborduser.php'"><i class="fas fa-arrow-right"></i> رجوع</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="edituser1.js"></script>
+<script src="assets/js/i18n.js"></script>
+</body>
+</html>

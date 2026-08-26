@@ -1,0 +1,303 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+:root {
+    --primary-green: #01d28e;
+    --primary-green-hover: #00e575;
+    --dark-green: #00b375;
+    --bg-light: #f4f6f9;
+    --card-white: rgba(255, 255, 255, 0.88);
+    --text-charcoal: #000000;
+    --text-muted: #334155;
+    --border-gray: #cbd5e1;
+    --input-bg: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 30px 20px;
+    background: var(--bg-light);
+    color: var(--text-charcoal);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Simple clean light backdrop overlay */
+.background-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(15, 20, 28, 0.4) 0%, rgba(15, 20, 28, 0.9) 100%), 
+                url('5994592237532155077_121.jpg') no-repeat center center/cover;
+    z-index: -1;
+    opacity: 0.9;
+    transition: 0.3s;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+    z-index: 1;
+}
+
+/* Solid traditional container plaque with a bright signature light green border */
+.glass-form {
+    background: var(--card-white);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 2.5px solid var(--primary-green);
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    transition: 0.3s ease;
+    position: relative;
+    zoom: 0.80; /* Maintains the excellent zoom-out so everything fits in one viewport */
+}
+
+/* Traditional Arabic Header Styling in Light Green */
+h2 {
+    text-align: right;
+    margin-bottom: 15px;
+    color: var(--primary-green);
+    font-size: 25px;
+    font-weight: 800;
+    border-bottom: 2px solid #e1ebe5;
+    padding-bottom: 8px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px 30px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.full-width {
+    grid-column: span 2;
+    margin-top: 5px;
+}
+
+/* Traditional Label with simple Light Green bullet */
+label {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--text-charcoal);
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+label::before {
+    content: '•';
+    color: var(--primary-green);
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Classic High-Contrast Input Fields */
+input, select, textarea {
+    background: var(--input-bg);
+    border: 1.5px solid var(--border-gray);
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: var(--text-charcoal);
+    outline: none;
+    transition: all 0.2s ease-in-out;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-align: right;
+}
+
+input::placeholder, textarea::placeholder {
+    color: #bdc3c7;
+}
+
+input:hover, select:hover, textarea:hover {
+    border-color: #bdc3c7;
+    background: #fbfcfd;
+}
+
+/* Light Green Focus Glow */
+input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-green);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(1, 210, 142, 0.2);
+}
+
+/* Read-Only Field styles */
+input[readonly] {
+    background-color: #f5f6fa;
+    border-color: #e1e2e6;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+select option {
+    background: #ffffff;
+    color: var(--text-charcoal);
+    font-size: 14.5px;
+    padding: 10px;
+}
+
+/* Dash Green Upload Area */
+.file-input-wrapper {
+    position: relative;
+    background: #fafdfb;
+    border: 2px dashed var(--primary-green);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.file-input-wrapper:hover {
+    border-color: var(--dark-green);
+    background: #f3faf6;
+}
+
+.file-input-wrapper i {
+    font-size: 32px;
+    color: var(--primary-green);
+    transition: 0.25s;
+}
+
+.file-input-wrapper:hover i {
+    transform: translateY(-2px);
+    color: var(--dark-green);
+}
+
+.file-input-wrapper span {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: 0.25s;
+}
+
+.file-input-wrapper:hover span {
+    color: var(--text-charcoal);
+}
+
+/* High Contrast Green Submit Button */
+.button-group {
+    grid-column: span 2;
+    display: flex;
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.btn-submit {
+    flex: 2;
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+    color: #ffffff !important;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(1, 210, 142, 0.25);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+.btn-submit:hover {
+    background: linear-gradient(135deg, var(--primary-green-hover) 0%, #00c880 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(1, 210, 142, 0.35);
+}
+
+.btn-cancel {
+    flex: 1;
+    background: #fff5f5;
+    border: 1.5px solid #feb2b2;
+    color: #c53030;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-cancel:hover {
+    background: #c53030;
+    border-color: #c53030;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(197, 48, 48, 0.2);
+}
+
+ .btn-back {
+    flex: 1;
+    background: #00b375;
+    border: 1.5px solid #00b375;
+    color: #ffffff;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-back:hover {
+    background: #008a5c;
+    border-color: #008a5c;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0, 179, 117, 0.3);
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    body {
+        padding: 15px 10px;
+    }
+    .glass-form {
+        padding: 25px 20px;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .full-width {
+        grid-column: span 1;
+    }
+    .button-group {
+        flex-direction: column;
+        gap: 12px;
+    }
+}

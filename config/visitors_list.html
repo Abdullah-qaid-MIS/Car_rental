@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة الزوار | أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Outfit:wght@500;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../admin/assets/fontawesome/css/all.min.css">
+    <style>
+        :root { 
+            --primary-green: #01d28e;
+            --primary-green-hover: #00e575;
+            --dark-green: #00b375;
+            --bg-light: #f4f6f9;
+            --card-white: rgba(255, 255, 255, 0.88);
+            --text-charcoal: #000000;
+            --text-muted: #334155;
+            --border-gray: #cbd5e1;
+            --input-bg: #ffffff;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: var(--bg-light); 
+            color: var(--text-charcoal); 
+            min-height: 100vh; 
+            padding: 40px 20px; 
+            position: relative; 
+            overflow-x: hidden; 
+        }
+        
+        /* Backdrop vignette overlay with beautiful cars wallpaper */
+        .bg-overlay { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: radial-gradient(circle at center, rgba(15, 20, 28, 0.4) 0%, rgba(15, 20, 28, 0.9) 100%), 
+                        url('../admin/5994592237532155072_121.jpg') no-repeat center center/cover; 
+            z-index: -1; 
+            opacity: 0.9; 
+            transition: 0.3s;
+        }
+
+        .container { max-width: 1250px; margin: 0 auto; z-index: 1; position: relative; }
+
+        /* Traditional solid-white Header with signature green frame */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 20px 40px; 
+            border-radius: 12px; 
+            border: 2.5px solid var(--primary-green); 
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+        .header h1 { 
+            font-size: 28px; 
+            font-weight: 800; 
+            color: var(--text-charcoal);
+        }
+        .header h1 span { color: #01d28e; text-shadow: 0 0 10px rgba(1, 210, 142, 0.15); }
+
+        .btn-back { 
+            padding: 12px 25px; 
+            border-radius: 8px; 
+            font-weight: 700; 
+            text-decoration: none; 
+            transition: 0.25s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            border: 1.5px solid #00b375; 
+            background: #00b375; 
+            color: #ffffff; 
+            cursor: pointer; 
+        }
+        .btn-back:hover { 
+            background: #008a5c; 
+            border-color: #008a5c;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 179, 117, 0.3);
+        }
+
+        /* Solid clean Table Card Plaque */
+        .glass-card { 
+            background: var(--card-white); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 2.5px solid var(--primary-green); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); 
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: right; }
+        thead { background: rgba(244, 250, 246, 0.7); }
+        
+        th { 
+            padding: 22px 20px; 
+            font-weight: 800; 
+            color: var(--text-charcoal); 
+            border-bottom: 2px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            font-size: 15px; 
+        }
+        th:last-child {
+            border-left: none;
+        }
+        
+        td { 
+            padding: 16px 20px; 
+            border-bottom: 1px solid #e1ebe5; 
+            border-left: 1px solid #e1ebe5;
+            transition: 0.25s; 
+            font-size: 15px; 
+            color: var(--text-charcoal);
+            font-weight: 600;
+        }
+        td:last-child {
+            border-left: none;
+        }
+        
+        tr:hover td { background: rgba(244, 250, 246, 0.6); }
+        
+        /* Emerald Frame user avatar */
+        .user-img { 
+            width: 48px; 
+            height: 48px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 2px solid var(--primary-green); 
+            padding: 1px; 
+            box-shadow: 0 3px 6px rgba(1, 210, 142, 0.1);
+        }
+        
+        .info-group { display: flex; flex-direction: column; gap: 4px; }
+        .info-group strong { font-size: 15.5px; color: var(--text-charcoal); }
+        .info-group span { font-size: 12.5px; color: var(--text-muted); opacity: 0.85; font-family: 'Outfit', sans-serif; font-weight: normal; }
+
+        /* Dynamic contact links */
+        .contact-link { 
+            color: var(--text-charcoal); 
+            text-decoration: none; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-size: 14.5px; 
+            font-weight: 700;
+            transition: 0.25s ease; 
+        }
+        .contact-link:hover { color: var(--primary-green); }
+        
+        /* Classic registration date badge */
+        .date-badge { 
+            background: #f4faf6; 
+            color: var(--text-charcoal); 
+            padding: 5px 14px; 
+            border-radius: 6px; 
+            font-size: 13px; 
+            font-weight: 700;
+            border: 1px solid #e1ebe5;
+        }
+
+        /* Ruby delete button */
+        .btn-delete { 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            background: #fff5f5; 
+            color: #c53030; 
+            border: 1.5px solid #feb2b2; 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 850; 
+            transition: 0.25s ease;
+        }
+        .btn-delete:hover { 
+            background: #c53030; 
+            color: white; 
+            border-color: #c53030;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(197, 48, 48, 0.15);
+        }
+
+        /* Mobile Card Grid Styles */
+        @media (max-width: 768px) {
+            .desktop-table { display: none !important; }
+            .mobile-grid { display: grid !important; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+            .glass-card { background: transparent; border: none; padding: 0; box-shadow: none; }
+        }
+        @media (min-width: 769px) {
+            .desktop-table { display: table; }
+            .mobile-grid { display: none !important; }
+        }
+
+        .visitor-card-mobile {
+            background: var(--card-white);
+            border: 1.5px solid var(--primary-green);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .visitor-card-mobile .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 10px;
+        }
+        .visitor-card-mobile .card-body {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .visitor-card-mobile .card-img-container img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-green);
+        }
+        .visitor-card-mobile .card-info p {
+            margin-bottom: 5px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+        .visitor-card-mobile .card-info i {
+            color: var(--primary-green);
+            width: 20px;
+        }
+        .visitor-card-mobile .card-footer {
+            border-top: 1px solid var(--border-gray);
+            padding-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 20px 10px; }
+            .header { padding: 15px 25px; flex-direction: column; gap: 15px; text-align: center; }
+            .glass-card { padding: 15px; overflow-x: auto; }
+            table { min-width: 850px; }
+            th:nth-child(3), td:nth-child(3), th:nth-child(4), td:nth-child(4) { display: table-cell; } /* keep them visible on the custom table layout */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1>قائمة <span>الزوار</span></h1>
+            <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-right"></i> رجوع للوحة التحكم</a>
+        </header>
+
+        <div class="glass-card">
+            <table class="desktop-table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">الصورة</th>
+                        <th>المعلومات الشخصية</th>
+                        <th>البريد الإلكتروني</th>
+                        <th>رقم الهاتف</th>
+                        <th>تاريخ التسجيل</th>
+                        <th style="width: 110px;">الإجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="visitorsTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 50px; color: var(--text-muted);">جاري تحميل الزوار...</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="mobile-grid" id="visitorsGridBody" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="../admin/assets/js/system-alerts.js"></script>
+    <script>
+        $(document).ready(function() {
+            function fetchVisitors() {
+                $.ajax({
+                    url: 'api_visitors.php',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            let html = '';
+                            let gridHtml = '';
+                            if (response.visitors.length > 0) {
+                                response.visitors.forEach(row => {
+                                    const regDate = row.created_at ? row.created_at.split(' ')[0] : 'غير معروف';
+
+                                    html += `
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <img src="${row.user_Img_base64}" class="user-img">
+                                            </td>
+                                            <td>
+                                                <div class="info-group">
+                                                    <strong style="color: var(--text-charcoal); font-size: 15px;">${row.full_name}</strong>
+                                                    <span>@${row.user_name}</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <a href="mailto:${row.email}" class="contact-link"><i class="far fa-envelope"></i> ${row.email}</a>
+                                            </td>
+                                            <td>
+                                                <a href="tel:${row.phone_number}" class="contact-link"><i class="fas fa-phone-alt"></i> ${row.phone_number}</a>
+                                            </td>
+                                            <td>
+                                                <span class="date-badge">${regDate}</span>
+                                            </td>
+                                            <td>
+                                                ${response.perms && response.perms.visitors_delete == 1 ? `<button onclick="confirmDeleteVisitor(${row.Id})" class="btn-delete"><i class="fas fa-trash-alt"></i> حذف</button>` : ''}
+                                            </td>
+                                        </tr>
+                                    `;
+                                    
+                                    gridHtml += `
+                                        <div class="visitor-card-mobile">
+                                            <div class="card-header">
+                                                <div>
+                                                    <div style="font-weight: 800; color: var(--text-charcoal); font-size: 16px;">${row.full_name}</div>
+                                                    <div style="font-size: 13px; color: var(--text-muted);">@${row.user_name}</div>
+                                                </div>
+                                                <span class="date-badge" style="font-size: 11px;">${regDate}</span>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="card-img-container">
+                                                    <img src="${row.user_Img_base64}" alt="${row.full_name}">
+                                                </div>
+                                                <div class="card-info">
+                                                    <p><i class="far fa-envelope"></i> <a href="mailto:${row.email}" style="color: inherit; text-decoration: none;">${row.email}</a></p>
+                                                    <p><i class="fas fa-phone-alt"></i> <a href="tel:${row.phone_number}" style="color: inherit; text-decoration: none;">${row.phone_number}</a></p>
+                                                </div>
+                                            </div>
+                                            ${response.perms && response.perms.visitors_delete == 1 ? `
+                                            <div class="card-footer">
+                                                <div class="action-btns" style="width: 100%; display: flex; justify-content: center;">
+                                                    <button onclick="confirmDeleteVisitor(${row.Id})" class="btn-delete" style="flex:1; justify-content:center; text-align:center;"><i class="fas fa-trash-alt"></i> حذف</button>
+                                                </div>
+                                            </div>
+                                            ` : ''}
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                html = `
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; padding:100px; color: var(--text-muted);">
+                                            <i class="fas fa-user-clock" style="font-size:50px; margin-bottom:20px; color: var(--primary-green);"></i>
+                                            <p>لا يوجد زوار مسجلون حالياً</p>
+                                        </td>
+                                    </tr>
+                                `;
+                                gridHtml = `
+                                    <div style="text-align:center; padding:100px; color: var(--text-muted); background: var(--card-white); border-radius: 12px;">
+                                        <i class="fas fa-user-clock" style="font-size:50px; margin-bottom:20px; color: var(--primary-green);"></i>
+                                        <p>لا يوجد زوار مسجلون حالياً</p>
+                                    </div>
+                                `;
+                            }
+                            $('#visitorsTableBody').html(html);
+                            $('#visitorsGridBody').html(gridHtml);
+                        } else {
+                            $('#visitorsTableBody').html(`<tr><td colspan="6" style="text-align: center; padding: 40px; color: #991b1b;">خطأ في تحميل البيانات: ${response.message}</td></tr>`);
+                        }
+                    },
+                    error: function() {
+                        $('#visitorsTableBody').html('<tr><td colspan="6" style="text-align: center; padding: 40px; color: #991b1b;">حدث خطأ في الاتصال بالخادم.</td></tr>');
+                    }
+                });
+            }
+
+            fetchVisitors();
+        });
+
+        function confirmDeleteVisitor(id) {
+            if (typeof window.showConfirm === 'function') {
+                window.showConfirm({
+                    title: 'حذف الزائر',
+                    text: 'هل أنت متأكد من حذف هذا الزائر؟ سيتم مسح بياناته من سجل الزوار.',
+                    icon: 'fa-user-minus',
+                    confirmText: 'حذف الآن',
+                    cancelText: 'إلغاء',
+                    confirmColor: '#dc2626',
+                    onConfirm: () => {
+                        window.location.href = 'delete_visitor.php?id=' + id;
+                    }
+                });
+            } else {
+                if (confirm('هل أنت متأكد من حذف هذا الزائر؟')) {
+                    window.location.href = 'delete_visitor.php?id=' + id;
+                }
+            }
+        }
+    </script>
+<script src="../admin/assets/js/i18n.js"></script>
+</body>
+</html>

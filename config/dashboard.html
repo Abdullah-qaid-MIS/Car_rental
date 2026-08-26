@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.85, maximum-scale=1.0, user-scalable=yes">
+    <title>لوحة تحكم أوتو كار | الإدارة</title>
+    <link rel="stylesheet" href="../admin/assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="../admin/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Notifications Dropdown */
+        .notif-wrapper { position: relative; display: flex; align-items: center; margin-left: 20px; }
+        .notif-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; position: relative; }
+        .notif-btn:hover { background: rgba(1, 210, 142, 0.1); border-color: #01d28e; color: #01d28e; transform: translateY(-2px); }
+        .notif-badge { position: absolute; top: -5px; right: -5px; background: #ff4757; color: white; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 50px; border: 2px solid #0f172a; display: none; }
+        
+        .notif-dropdown { position: absolute; top: 50px; left: 0; width: 320px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.5); display: none; z-index: 1001; overflow: hidden; animation: fadeInUp 0.3s ease; }
+        .notif-header { padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .notif-header h5 { font-size: 16px; font-weight: 800; }
+        .notif-content { max-height: 350px; overflow-y: auto; }
+        .notif-item { padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.03); cursor: pointer; transition: 0.3s; display: flex; gap: 15px; align-items: start; border-right: 3px solid transparent; }
+        .notif-item:hover { background: rgba(255,255,255,0.03); }
+        .notif-item.unread { background: rgba(1, 210, 142, 0.03); border-right-color: #01d28e; }
+        .notif-item i { background: rgba(1, 210, 142, 0.1); color: #01d28e; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .notif-item .notif-text { font-size: 13px; line-height: 1.5; color: rgba(255,255,255,0.9); }
+        .notif-item .notif-time { font-size: 11px; opacity: 0.4; margin-top: 5px; }
+        .notif-footer { padding: 12px; text-align: center; background: rgba(255,255,255,0.02); }
+        .notif-footer a { color: #01d28e; text-decoration: none; font-size: 12px; font-weight: 700; }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        
+        /* SweetAlert2 Glass Custom Style */
+        .swal2-glass-style {
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(20px) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6) !important;
+        }
+
+        /* Mobile Card Grid Styles */
+        @media (max-width: 768px) {
+            .desktop-table, .desktop-table-booked { display: none !important; }
+            .mobile-grid, .mobile-grid-booked { display: grid !important; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+        }
+        @media (min-width: 769px) {
+            .desktop-table, .desktop-table-booked { display: table; }
+            .mobile-grid, .mobile-grid-booked { display: none !important; }
+        }
+
+        .booking-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            color: #fff;
+        }
+        .booking-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .booking-card .card-body p {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+        }
+        .booking-card .card-body i {
+            color: #01d28e;
+            width: 20px;
+        }
+        .booking-card .card-footer {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .booked-car-card {
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            color: #0f172a;
+        }
+        .booked-car-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .booked-car-card .card-body p {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(0,0,0,0.7);
+        }
+        .booked-car-card .card-body i {
+            color: #01d28e;
+            width: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="glass-sidebar" id="glassSidebar">
+        <h2 class="logo" style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width: 32px; height: 32px; filter: drop-shadow(0 0 8px rgba(1, 210, 142, 0.6)); vertical-align: middle;">
+                <!-- Complete green ring -->
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#01d28e" stroke-width="3" />
+                <!-- Stylized AC brand mark -->
+                <path d="M30 70 L48 30 L54 30 L38 70" fill="#ffffff" />
+                <path d="M70 70 Q52 70 50 50 Q52 30 70 30" fill="none" stroke="#01d28e" stroke-width="7" stroke-linecap="round" />
+                <path d="M42 55 L58 55" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+            </svg>
+            أوتو<span>كار</span>
+        </h2>
+        <nav id="sidebarNav">
+            <a href="dashboard.html" class="active"><i class="fas fa-th-large"></i> لوحة التحكم</a>
+            
+            <div id="sectionCarsMenu">
+                <a href="editcar.php" id="menuCarsList"><i class="fas fa-car"></i> قائمة السيارات</a>
+                <a href="../admin/dashboardadd.html" id="menuCarAdd"><i class="fas fa-plus"></i> إضافة سيارة جديدة</a>
+            </div>
+            
+            <a href="booking.php" id="menuBookings"><i class="fas fa-calendar-check"></i> الحجوزات</a>
+            
+            <div id="sectionUsersMenu">
+                <a href="dashborduser.php" id="menuUsersList"><i class="fas fa-users"></i> قائمة المستخدمين</a>
+                <a href="edituser.php" id="menuPermissions"><i class="fas fa-user-shield"></i> صلاحيات المستخدمين</a>
+                <a href="dashborduser_add.php" id="menuUserAdd"><i class="fas fa-user-plus"></i> إضافة مستخدم جديد</a>
+            </div>
+            
+            <a href="visitors_list.php" id="menuVisitors"><i class="fas fa-user-friends"></i> قائمة الزوار</a>
+            <a href="reports.php" id="menuReports"><i class="fas fa-chart-bar"></i> التقارير والإحصائيات</a>
+            
+            <a href="../admin/reviews.html" id="menuReviews"><i class="fas fa-star" style="color:#f39c12;"></i> التقييمات وآراء العملاء</a>
+            <a href="contact_messages.php" id="menuMessages"><i class="fas fa-envelope"></i> الرسائل الواردة</a>
+            
+            <a href="#" onclick="confirmLogout(event)" class="logout-btn" style="color: #ff4757; padding: 12px 20px; display: block; border-radius: 12px; font-weight: bold; font-family: 'Cairo', sans-serif; text-decoration: none; margin-top: 20px; transition: 0.3s;"><i class="fas fa-sign-out-alt" style="margin-left: 10px;"></i> تسجيل الخروج</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+        <header class="top-nav" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background: rgba(255,255,255,0.05); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.1); position: relative; z-index: 1000;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <a href="#" onclick="confirmLogout(event)" class="notif-btn mobile-logout-top" title="تسجيل الخروج" style="color: #ff4757; border-color: rgba(255, 71, 87, 0.2); background: rgba(255, 71, 87, 0.05); text-decoration: none;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+                <h1 style="margin:0; font-size: 24px;">لوحة التحكم</h1>
+            </div>
+            
+            <!-- Global Search Bar -->
+            <div class="search-container" style="flex: 1; margin: 0 40px; position: relative;">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="adminSearchInput" placeholder="بحث عن سيارة، عميل، أو حجز...">
+                </div>
+                <div id="searchResults" class="search-results-overlay"></div>
+            </div>
+
+            <div style="display: flex; align-items: center;">
+                <div style="margin-left: 20px;">
+                    <button class="lang-toggle-btn notif-btn" title="تغيير اللغة" style="border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; width: auto; padding: 0 15px; gap: 8px; font-weight: bold; font-family: 'Outfit', 'Cairo', sans-serif;">
+                        <i class="fas fa-globe"></i> English
+                    </button>
+                </div>
+                <div style="margin-left: 20px;">
+                    <button class="notif-btn" id="menuSettings" title="الإعدادات">
+                        <i class="fas fa-cogs"></i>
+                    </button>
+                </div>
+                <div class="notif-wrapper">
+                    <button class="notif-btn" id="notifToggle">
+                        <i class="fas fa-bell"></i>
+                        <span class="notif-badge" id="notifBadge">0</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h5>الإشعارات</h5>
+                            <button id="markAllRead" style="background:none; border:none; color:#01d28e; font-size:12px; font-weight:700; cursor:pointer;">تحديد الكل كمقروء</button>
+                        </div>
+                        <div class="notif-content" id="notifList">
+                            <div style="padding:40px; text-align:center; opacity:0.5;">
+                                <i class="fas fa-bell-slash" style="font-size:30px; margin-bottom:10px; display:block;"></i>
+                                لا توجد إشعارات جديدة
+                            </div>
+                        </div>
+                        <div class="notif-footer">
+                            <a href="notifications.php">عرض كافة الإشعارات</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-profile" style="display: flex; align-items: center; gap: 15px; margin-right: 20px;">
+                    <span id="adminName">...</span>
+                    <img id="adminImg" src="" alt="Admin" style="border: 2px solid #01d28e; padding: 2px; width: 45px; height: 45px; border-radius: 50%; object-fit: cover;">
+                </div>
+            </div>
+        </header>
+
+        <section class="stats-grid" id="mainStatsGrid">
+            <div class="stat-card"><h3>إجمالي السيارات</h3><p class="number" id="statTotal">0</p></div>
+            <div class="stat-card active-card" style="border: 1px solid #ffca28; background: rgba(255, 202, 40, 0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div><h3>إجمالي المدفوعات</h3><p class="number" style="color: #ffca28;" id="statRevenue">0 <small>ر.س</small></p></div>
+                    <i class="fas fa-coins" style="font-size: 35px; color: #ffca28; opacity: 0.5;"></i>
+                </div>
+            </div>
+            <div class="stat-card"><h3>السيارات المتاحة</h3><p class="number" id="statFree">0</p></div>
+            <div class="stat-card" id="bookedCarsCard" style="cursor: pointer; transition: transform 0.2s; border: 1px solid rgba(1, 210, 142, 0.2); background: rgba(1, 210, 142, 0.02);" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                <h3>السيارات المحجوزة</h3>
+                <p class="number" id="statBooked">0</p>
+                <div style="font-size: 11px; opacity: 0.7; margin-top: 5px; color: #01d28e;"><i class="fas fa-eye"></i> اضغط لعرض التفاصيل والعملاء</div>
+            </div>
+            <div class="stat-card"><h3>الصيانة</h3><p class="number" id="statMaintenance">0</p></div>
+        </section>
+
+        <section class="bookings-section">
+            <div class="table-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="margin: 0;"><i class="fas fa-clock" style="color: #ffca28; margin-left: 10px;"></i> طلبات الحجز بانتظار الموافقة</h2>
+                    <span id="pendingCountBadge" style="background: rgba(255, 202, 40, 0.2); color: #ffca28; padding: 5px 15px; border-radius: 50px; font-size: 14px; font-weight: bold; border: 1px solid rgba(255, 202, 40, 0.3);">إجمالي الطلبات: 0</span>
+                </div>
+                <table class="desktop-table">
+                    <thead><tr><th>الزبون</th><th>السيارة</th><th>تاريخ البداية</th><th>تاريخ النهاية</th><th>السعر</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+                    <tbody id="pendingBookingsTable"><tr><td colspan="7" style="text-align:center;">جاري تحميل البيانات...</td></tr></tbody>
+                </table>
+                <div class="mobile-grid" id="pendingBookingsGrid" style="display: none;"></div>
+            </div>
+        </section>
+    </main>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="search.js"></script>
+    <script src="../admin/assets/js/system-alerts.js"></script>
+    <script>
+        $(document).ready(function() {
+            let bookedCarsDetails = [];
+            function fetchDashboardData() {
+                $.ajax({
+                    url: 'api_dashboard_data.php',
+                    method: 'GET',
+                    success: function(response) {
+                        if (response.success) {
+                            $('#adminName').text('مرحباً، ' + response.admin.name);
+                            if (response.admin.img) $('#adminImg').attr('src', 'data:image/jpeg;base64,' + response.admin.img);
+                            else $('#adminImg').attr('src', 'https://ui-avatars.com/api/?name=' + encodeURIComponent(response.admin.name) + '&background=01d28e&color=fff');
+
+                            const perms = response.admin.permissions;
+                            
+                            // Section Visibility
+                            $('#sectionCarsMenu').toggle(perms.cars_view == 1);
+                            $('#sectionUsersMenu').toggle(perms.users_view == 1);
+                            
+                            // Granular Visibility
+                            $('#menuCarAdd').toggle(perms.cars_add == 1);
+                            $('#menuUserAdd').toggle(perms.users_add == 1);
+                            $('#menuPermissions').toggle(perms.permissions_view == 1);
+                            
+                            $('#menuBookings').toggle(perms.bookings_view == 1);
+                            $('#menuVisitors').toggle(perms.visitors_view == 1);
+                            $('#menuMessages').toggle(perms.messages_view == 1);
+                            $('#menuReports').toggle(perms.reports_view == 1);
+                            $('#mainStatsGrid').toggle(perms.can_view == 1);
+                            
+                            // Top Nav Visibility
+                            $('.search-container').toggle(perms.search_view == 1);
+                            $('.notif-wrapper').toggle(perms.notifications_view == 1);
+
+                            $('#statTotal').text(response.stats.total);
+                            $('#statFree').text(response.stats.free);
+                            $('#statBooked').text(response.stats.booked);
+                            $('#statMaintenance').text(response.stats.maintenance);
+                            $('#statRevenue').html(Number(response.stats.revenue).toLocaleString() + ' <small>ر.س</small>');
+
+                            // Save booked cars details
+                            bookedCarsDetails = response.bookedCarsDetails || [];
+
+                            $('#pendingCountBadge').text('إجمالي الطلبات: ' + response.pendingBookings.length);
+                            let tableHtml = '';
+                            let gridHtml = '';
+                            if (response.pendingBookings.length > 0) {
+                                response.pendingBookings.forEach(row => {
+                                    let receiptBtn = row.payment_Id ? `<a href="view_receipt.php?id=${row.payment_Id}" target="_blank" style="background:rgba(255,255,255,0.1); color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px;"><i class="fas fa-file-invoice-dollar"></i> الإيصال</a>` : '<span style="opacity:0.3; font-size:11px;">بلا إيصال</span>';
+                                    
+                                    // Check Booking Actions Permission
+                                    let actionsHtml = '';
+                                    if (perms.bookings_edit == 1) {
+                                        actionsHtml = `<a href="process_booking.php?id=${row.booking_Id}&action=confirm" style="background:#01d28e; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px;" onclick="confirmAction(event, 'confirm', 'هل أنت متأكد من تأكيد هذا الحجز وقبول الطلب؟')"><i class="fas fa-check-circle"></i> تأكيد</a>
+                                                       <a href="process_booking.php?id=${row.booking_Id}&action=reject" style="background:#ff4757; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px;" onclick="confirmAction(event, 'reject', 'هل أنت متأكد من رفض هذا الحجز وإلغاء الطلب؟')"><i class="fas fa-times-circle"></i> رفض</a>`;
+                                    } else {
+                                        actionsHtml = '';
+                                    }
+
+                                    tableHtml += `<tr><td>${row.full_name}</td><td>${row.car_name}</td><td>${row.start_date}</td><td>${row.end_date}</td><td style="color: #01d28e; font-weight: bold;">${Number(row.total_price).toLocaleString()}</td><td><span class="status pending">${row.status}</span></td><td><div style="display: flex; gap: 8px;">${receiptBtn} ${actionsHtml}</div></td></tr>`;
+                                    
+                                    gridHtml += `
+                                    <div class="booking-card">
+                                        <div class="card-header">
+                                            <strong><i class="fas fa-user"></i> ${row.full_name}</strong>
+                                            <span class="status pending">${row.status}</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><i class="fas fa-car"></i> <strong>السيارة:</strong> ${row.car_name}</p>
+                                            <p><i class="fas fa-calendar-alt"></i> <strong>الاستلام:</strong> ${row.start_date}</p>
+                                            <p><i class="fas fa-calendar-check"></i> <strong>الإرجاع:</strong> ${row.end_date}</p>
+                                            <p><i class="fas fa-money-bill-wave"></i> <strong>السعر:</strong> <span style="color: #01d28e; font-weight: bold;">${Number(row.total_price).toLocaleString()} ر.س</span></p>
+                                        </div>
+                                        <div class="card-footer">
+                                            ${receiptBtn} ${actionsHtml}
+                                        </div>
+                                    </div>`;
+                                });
+                            } else {
+                                tableHtml = '<tr><td colspan="7">لا توجد حجوزات حالياً</td></tr>';
+                                gridHtml = '<div style="text-align:center; padding: 20px; color: var(--text-muted);">لا توجد حجوزات حالياً</div>';
+                            }
+                            $('#pendingBookingsTable').html(tableHtml);
+                            $('#pendingBookingsGrid').html(gridHtml);
+                        } else if (response.redirect) window.location.href = response.redirect;
+                    }
+                });
+            }
+            fetchDashboardData();
+            setInterval(fetchDashboardData, 30000);
+
+            // Notifications Logic
+            $('#notifToggle').click(function(e) {
+                e.stopPropagation();
+                $('#notifDropdown').fadeToggle(300);
+            });
+
+            $(window).click(function() { $('#notifDropdown').fadeOut(300); });
+            $('#notifDropdown').click(function(e) { e.stopPropagation(); });
+
+            function fetchNotifications() {
+                $.get('get_notifications.php?action=fetch', function(res) {
+                    if (res.success) {
+                        if (res.unreadCount > 0) $('#notifBadge').text(res.unreadCount).fadeIn();
+                        else $('#notifBadge').hide();
+
+                        if (res.notifications.length > 0) {
+                            let html = '';
+                            res.notifications.forEach(n => {
+                                const time = new Date(n.created_at).toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+                                html += `<div class="notif-item ${n.status}"><i class="fas fa-bell"></i><div class="notif-text"><div>${n.message}</div><div class="notif-time">${time}</div></div></div>`;
+                            });
+                            $('#notifList').html(html);
+                        }
+                    }
+                });
+            }
+
+            $('#markAllRead').click(function() {
+                $.get('get_notifications.php?action=mark_read', function() { fetchNotifications(); });
+            });
+
+            fetchNotifications();
+            setInterval(fetchNotifications, 30000);
+
+            // Booked Cars Modal click events & rendering
+            $('#bookedCarsCard').click(function() {
+                $('#bookedCarsModal').css('display', 'flex').hide().fadeIn(400);
+                renderBookedCars();
+            });
+
+            $('#closeBookedCarsModal').click(function() {
+                $('#bookedCarsModal').fadeOut(300);
+            });
+
+            $(window).click(function(event) {
+                if (event.target.id == 'bookedCarsModal') $('#bookedCarsModal').fadeOut(300);
+            });
+
+            // Settings Modal Logic
+            $('#menuSettings').click(function(e) {
+                e.preventDefault();
+                $.get('api_settings.php', function(res) {
+                    $('#maintenanceToggle').prop('checked', res.maintenance_mode);
+                });
+                $('#settingsModal').css('display', 'flex').hide().fadeIn(400);
+            });
+
+            $('#closeSettingsModal').click(function() {
+                $('#settingsModal').fadeOut(300);
+            });
+
+            $(window).click(function(event) {
+                if (event.target.id == 'settingsModal') $('#settingsModal').fadeOut(300);
+            });
+
+            $('#maintenanceToggle').change(function() {
+                const isChecked = $(this).is(':checked');
+                $.post('api_settings.php', { maintenance_mode: isChecked ? 'true' : 'false' }, function(res) {
+                    if (res.success) {
+                        Swal.fire({
+                            html: `
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 10px;">
+                                    <div style="width: 80px; height: 80px; background: rgba(1, 210, 142, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #01d28e; box-shadow: 0 0 20px rgba(1, 210, 142, 0.3); animation: pulse 2s infinite;">
+                                        <i class="fas fa-check" style="font-size: 40px; color: #01d28e;"></i>
+                                    </div>
+                                    <h2 style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 28px; font-weight: 900; color: #0f172a;">تم الحفظ بنجاح!</h2>
+                                    <p style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 16px; color: #475569; font-weight: 600;">${isChecked ? 'تم تفعيل وضع الصيانة، واجهة العميل معطلة الآن.' : 'تم إيقاف وضع الصيانة، واجهة العميل تعمل الآن.'}</p>
+                                </div>
+                            `,
+                            showConfirmButton: false,
+                            timer: 2500,
+                            background: 'rgba(255, 255, 255, 0.9)',
+                            backdrop: 'rgba(0,0,0,0.4)',
+                            customClass: {
+                                popup: 'swal-premium-alert'
+                            }
+                        });
+                    }
+                });
+            });
+
+            function renderBookedCars() {
+                let html = '';
+                let gridHtml = '';
+                if (bookedCarsDetails && bookedCarsDetails.length > 0) {
+                    bookedCarsDetails.forEach(row => {
+                        let statusColor = row.booking_status === 'مؤكد' ? '#01d28e' : '#ffca28';
+                        let statusBg = row.booking_status === 'مؤكد' ? 'rgba(1, 210, 142, 0.1)' : 'rgba(255, 202, 40, 0.1)';
+                        
+                        html += `
+                            <tr style="border-bottom: 1px solid rgba(0,0,0,0.05); transition: 0.3s; color: #0f172a;" onmouseover="this.style.background='rgba(0,0,0,0.02)'" onmouseout="this.style.background='none'">
+                                <td style="padding: 15px; font-weight: bold;"><i class="fas fa-user" style="color: #01d28e; margin-left: 8px;"></i>${row.customer_name}</td>
+                                <td style="padding: 15px;"><i class="fas fa-car" style="opacity: 0.7; margin-left: 8px;"></i>${row.car_name} <small style="opacity: 0.6;">(${row.car_model})</small></td>
+                                <td style="padding: 15px;">${row.start_date}</td>
+                                <td style="padding: 15px;">${row.end_date}</td>
+                                <td style="padding: 15px; color: #01d28e; font-weight: bold;">${Number(row.total_price).toLocaleString()} ر.س</td>
+                                <td style="padding: 15px;">
+                                    <span style="padding: 5px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; color: ${statusColor}; background: ${statusBg}; border: 1px solid ${statusColor}33;">
+                                        ${row.booking_status}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                        
+                        gridHtml += `
+                            <div class="booked-car-card">
+                                <div class="card-header">
+                                    <strong><i class="fas fa-user"></i> ${row.customer_name}</strong>
+                                    <span style="padding: 5px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; color: ${statusColor}; background: ${statusBg}; border: 1px solid ${statusColor}33;">${row.booking_status}</span>
+                                </div>
+                                <div class="card-body">
+                                    <p><i class="fas fa-car"></i> <strong>السيارة:</strong> ${row.car_name} (${row.car_model})</p>
+                                    <p><i class="fas fa-calendar-alt"></i> <strong>الاستلام:</strong> ${row.start_date}</p>
+                                    <p><i class="fas fa-calendar-check"></i> <strong>الإرجاع:</strong> ${row.end_date}</p>
+                                    <p><i class="fas fa-money-bill-wave"></i> <strong>الإجمالي:</strong> <span style="color: #01d28e; font-weight: bold;">${Number(row.total_price).toLocaleString()} ر.س</span></p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html = '<tr><td colspan="6" style="text-align: center; padding: 40px; opacity: 0.5;">لا توجد سيارات محجوزة حالياً.</td></tr>';
+                    gridHtml = '<div style="text-align:center; padding: 20px; color: #0f172a; opacity: 0.6;">لا توجد سيارات محجوزة حالياً</div>';
+                }
+                $('#bookedCarsTableBody').html(html);
+                $('#bookedCarsGridBody').html(gridHtml);
+            }
+
+            // Mobile Menu Toggle Logic
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const sidebar = document.querySelector('.glass-sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            function toggleMobileMenu() {
+                sidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('show');
+            }
+
+            if (mobileMenuBtn && sidebarOverlay) {
+                mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+                sidebarOverlay.addEventListener('click', toggleMobileMenu);
+            }
+
+            // Close menu when a nav link is clicked on mobile
+            $('#sidebarNav a').on('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                    sidebarOverlay.classList.remove('show');
+                }
+            });
+        });
+
+        function confirmLogout(event) {
+            event.preventDefault();
+            Swal.fire({
+                html: `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 10px;">
+                        <div style="width: 80px; height: 80px; background: rgba(255, 71, 87, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid #ff4757; box-shadow: 0 0 20px rgba(255, 71, 87, 0.3); animation: pulseLogout 2s infinite;">
+                            <i class="fas fa-sign-out-alt" style="font-size: 35px; color: #ff4757; margin-right: -5px;"></i>
+                        </div>
+                        </div>
+                        <h2 style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 26px; font-weight: 900; color: #0f172a;">تسجيل الخروج؟</h2>
+                        <p style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 15px; color: #475569; font-weight: 600;">هل أنت متأكد أنك تريد مغادرة لوحة التحكم؟</p>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#ff4757',
+                cancelButtonColor: 'rgba(0,0,0,0.05)',
+                confirmButtonText: '<i class="fas fa-sign-out-alt"></i> نعم، غادر',
+                cancelButtonText: '<span style="color: #0f172a;">إلغاء</span>',
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdrop: 'rgba(0,0,0,0.4)',
+                customClass: {
+                    popup: 'swal-premium-alert',
+                    confirmButton: 'swal-btn-logout',
+                    cancelButton: 'swal-btn-cancel'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = 'logout.php';
+                }
+            });
+        }
+
+        function confirmAction(event, action, message) {
+            event.preventDefault();
+            const href = event.currentTarget.getAttribute('href');
+            const mainColor = action === 'confirm' ? '#01d28e' : '#ff4757';
+            const iconClass = action === 'confirm' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+            
+            Swal.fire({
+                html: `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 10px;">
+                        <div style="width: 80px; height: 80px; background: ${mainColor}15; border-radius: 50%; display: flex; justify-content: center; align-items: center; border: 2px solid ${mainColor}; box-shadow: 0 0 20px ${mainColor}40;">
+                            <i class="fas ${iconClass}" style="font-size: 35px; color: ${mainColor};"></i>
+                        </div>
+                        </div>
+                        <h2 style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 26px; font-weight: 900; color: #0f172a;">${action === 'confirm' ? 'تأكيد الحجز؟' : 'رفض الحجز؟'}</h2>
+                        <p style="margin: 0; font-family: 'Cairo', sans-serif; font-size: 15px; color: #475569; font-weight: 600; line-height: 1.6;">${message}</p>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: mainColor,
+                cancelButtonColor: 'rgba(0,0,0,0.05)',
+                confirmButtonText: action === 'confirm' ? '<i class="fas fa-check"></i> نعم، تأكيد الحجز' : '<i class="fas fa-trash-alt"></i> نعم، رفض الحجز',
+                cancelButtonText: '<span style="color: #0f172a;">إلغاء</span>',
+                background: 'rgba(255, 255, 255, 0.9)',
+                backdrop: 'rgba(0,0,0,0.4)',
+                customClass: {
+                    popup: 'swal-premium-alert',
+                    confirmButton: 'swal-btn-logout',
+                    cancelButton: 'swal-btn-cancel'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = href;
+                }
+            });
+        }
+    </script>
+
+    <!-- Booked Cars Details Modal -->
+    <div id="bookedCarsModal" class="modal" style="display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.4); backdrop-filter:blur(8px); overflow-y: auto; align-items: center; justify-content: center; direction: rtl;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.9); max-width: 900px; width: 90%; margin: 50px auto; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.5); overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.15); padding: 30px;">
+            <span class="close-modal" id="closeBookedCarsModal" style="position:absolute; top:20px; left:20px; font-size:30px; cursor:pointer; color:#0f172a; transition: 0.3s;" onmouseover="this.style.color='#ff4757'" onmouseout="this.style.color='#0f172a'">&times;</span>
+            <h2 style="color: #01d28e; font-size: 26px; font-weight: 900; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-family: 'Cairo', sans-serif;">
+                <i class="fas fa-car-side"></i> تفاصيل السيارات المحجوزة والعملاء
+            </h2>
+            <div style="overflow-x: auto; margin-top: 20px;">
+                <table class="desktop-table-booked" style="width: 100%; border-collapse: collapse; text-align: right; color: #0f172a;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid rgba(0,0,0,0.1);">
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">العميل</th>
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">السيارة</th>
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">تاريخ الاستلام</th>
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">تاريخ الإرجاع</th>
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">الإجمالي</th>
+                            <th style="padding: 12px; color: #01d28e; font-family: 'Cairo', sans-serif;">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookedCarsTableBody" style="font-family: 'Cairo', sans-serif;">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; opacity: 0.5;">
+                                <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 10px; display: block;"></i>
+                                جاري تحميل التفاصيل...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="mobile-grid-booked" id="bookedCarsGridBody" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal" style="display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.4); backdrop-filter:blur(8px); overflow-y: auto; align-items: center; justify-content: center; direction: rtl;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.9); max-width: 600px; width: 90%; margin: 50px auto; border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.5); overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.15); padding: 30px;">
+            <span class="close-modal" id="closeSettingsModal" style="position:absolute; top:20px; left:20px; font-size:30px; cursor:pointer; color:#0f172a; transition: 0.3s;" onmouseover="this.style.color='#ff4757'" onmouseout="this.style.color='#0f172a'">&times;</span>
+            <h2 style="color: #01d28e; font-size: 26px; font-weight: 900; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-family: 'Cairo', sans-serif;">
+                <i class="fas fa-cogs"></i> إعدادات النظام
+            </h2>
+            <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; background: rgba(0,0,0,0.02); border-radius: 15px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
+                    <div>
+                        <h3 style="font-size: 18px; margin-bottom: 5px; color: #0f172a;">وضع الصيانة (تعطيل واجهة العميل)</h3>
+                        <p style="font-size: 13px; color: #475569;">عند التفعيل، لن يتمكن العملاء من استخدام النظام وستظهر لهم رسالة تحديث.</p>
+                    </div>
+                    <label class="theme-switch" style="position: relative; display: inline-block; width: 60px; height: 34px;">
+                        <input type="checkbox" id="maintenanceToggle" style="opacity: 0; width: 0; height: 0;">
+                        <span class="slider round" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 34px;">
+                            <span style="position: absolute; height: 26px; width: 26px; right: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-power-off" style="color: #ff4757; font-size: 14px;"></i>
+                            </span>
+                        </span>
+                    </label>
+                    <style>
+                        #settingsModal .theme-switch input:checked + .slider { background-color: #ff4757; }
+                        #settingsModal .theme-switch input:checked + .slider > span { transform: translateX(-26px); }
+                        #settingsModal .theme-switch input:checked + .slider > span i { color: #01d28e !important; }
+                        .swal2-container { z-index: 9999 !important; }
+                        .swal-premium-alert {
+                            background: rgba(255, 255, 255, 0.9) !important;
+                            border-radius: 30px !important;
+                            border: 1px solid rgba(255,255,255,0.5) !important;
+                            box-shadow: 0 20px 50px rgba(0,0,0,0.15) !important;
+                            backdrop-filter: blur(20px) !important;
+                        }
+                        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(1, 210, 142, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(1, 210, 142, 0); } 100% { box-shadow: 0 0 0 0 rgba(1, 210, 142, 0); } }
+                        @keyframes pulseLogout { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); } 70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+                        .swal-btn-logout { border-radius: 50px !important; padding: 12px 30px !important; font-size: 16px !important; font-family: 'Cairo', sans-serif !important; font-weight: bold !important; box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3) !important; }
+                        .swal-btn-cancel { border-radius: 50px !important; padding: 12px 30px !important; font-size: 16px !important; font-family: 'Cairo', sans-serif !important; font-weight: bold !important; }
+                    </style>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="../admin/assets/js/i18n.js"></script>
+</body>
+</html>

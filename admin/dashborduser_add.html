@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة مستخدم جديد - أوتو كار</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboardadd.css?v=2.0">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <style>
+        .glass-form {
+            zoom: 1.0 !important; /* Full 100% scale zoom for clean close-up details */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-overlay"></div>
+
+    <div class="container">
+        <form id="addUserForm" class="glass-form" action="../config/dashborduser_add.php" method="POST"
+            enctype="multipart/form-data">
+            <h2>بيانات الحساب الجديد</h2>
+            <p style="opacity: 0.7; margin-top: -10px; margin-bottom: 18px; font-size: 13.5px; text-align: right; color: var(--text-muted);">قم بملء البيانات وتحديد الصلاحية المطلوبة</p>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" name="full_name" placeholder="مثلاً: محمد أحمد" required>
+                </div>
+
+                <div class="input-group">
+                    <label>اسم المستخدم (لتسجيل الدخول)</label>
+                    <input type="text" name="user_name" placeholder="username" required>
+                </div>
+
+                <div class="input-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" name="email" placeholder="example@mail.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label>كلمة السر</label>
+                    <input type="password" name="password" placeholder="********" required>
+                </div>
+
+                <div class="input-group">
+                    <label>نوع الصلاحية</label>
+                    <select name="role_id" required>
+                        <option value="1">مدير النظام</option>
+                        <option value="3">موظف استقبال</option>
+                        <option value="2">مستخدم عادي / زائر</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>حالة الحساب</label>
+                    <select name="is_active" required>
+                        <option value="1">نشط</option>
+                        <option value="0">معطل</option>
+                    </select>
+                </div>
+
+                <div class="input-group full-width">
+                    <label>صورة الملف الشخصي</label>
+                    <div class="file-input-wrapper" onclick="document.getElementById('user_img_input').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span id="file-upload-text">اسحب وأفلت صورة المستخدم هنا أو انقر للتصفح واختيارها</span>
+                        <input type="file" id="user_img_input" name="user_img" accept="image/*" class="file-input"
+                            style="display: none;" onchange="updateFileName(this)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit"><i class="fas fa-user-check"></i> إنشاء الحساب</button>
+                <button type="button" class="btn-cancel" onclick="window.history.back()"><i class="fas fa-times"></i>
+                    إلغاء</button>
+                <button type="button" class="btn-back" onclick="window.location.href='../config/dashboard.html'"><i
+                        class="fas fa-arrow-right"></i> رجوع</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function updateFileName(input) {
+            const textSpan = document.getElementById('file-upload-text');
+            if (input.files && input.files.length > 0) {
+                textSpan.textContent = "تم اختيار الصورة بنجاح: " + input.files[0].name;
+                textSpan.style.color = "#00b375";
+                textSpan.style.fontWeight = "bold";
+            } else {
+                textSpan.textContent = "اسحب وأفلت صورة المستخدم هنا أو انقر للتصفح واختيارها";
+                textSpan.style.color = "#334155";
+                textSpan.style.fontWeight = "normal";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Form Submit Loading State
+            const form = document.getElementById('addUserForm');
+            form.addEventListener('submit', function () {
+                const submitBtn = document.querySelector('.btn-submit');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري إنشاء الحساب...';
+                submitBtn.style.opacity = '0.8';
+            });
+
+            // Query parameter Alert checking
+            const urlParams = new URLSearchParams(window.location.search);
+            const msg = urlParams.get('msg');
+            if (msg === 'error') {
+                Swal.fire({
+                    title: 'خطأ في العملية!',
+                    text: 'فشل إضافة المستخدم. يرجى مراجعة الحقول والمحاولة مرة أخرى.',
+                    icon: 'error',
+                    confirmButtonText: 'حسناً',
+                    background: '#0f172a',
+                    color: '#fff',
+                    iconColor: '#ff4757',
+                    customClass: { popup: 'swal2-glass-style' }
+                });
+            } else if (msg === 'duplicate') {
+                Swal.fire({
+                    title: 'بيانات مكررة!',
+                    text: 'اسم المستخدم أو البريد الإلكتروني الذي أدخلته مستخدم بالفعل لنظام آخر.',
+                    icon: 'warning',
+                    confirmButtonText: 'حسناً',
+                    background: '#0f172a',
+                    color: '#fff',
+                    iconColor: '#ffca28',
+                    customClass: { popup: 'swal2-glass-style' }
+                });
+            }
+        });
+    </script>
+<script src="assets/js/i18n.js"></script>
+</body>
+
+</html>
