@@ -822,7 +822,7 @@
             "النترا": "Elantra",
             "برادو": "Prado",
             "خطأ في تسجيل الدخول": "Login Error",
-            "مثال: user@gmail.com": "e.g. user@gmail.com",
+            "مثال: admin": "e.g. admin",
             "رجوع للرئيسية": "Back to Home",
             "خطأ في إنشاء الحساب": "Error creating account",
             "إضافة صورة (اختياري)": "Add Image (Optional)",
