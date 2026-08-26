@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <b>منصة إلكترونية متكاملة لإدارة معارض واستئجار السيارات</b><br>
-  An All-in-One Enterprise Car Showroom & Rental Management Platform.
+  <b>واجهة عرض رقمية تفاعلية للعملاء ونظام إداري متكامل لحجوزات ومعارض السيارات</b><br>
+  Interactive Customer Vehicle Browsing & Comprehensive Rental Management System.
 </p>
 
 <p align="center">
@@ -14,14 +14,14 @@
   <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JS">
   <img src="https://img.shields.io/badge/PHPMailer-Integrated-green?style=for-the-badge" alt="PHPMailer">
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License">
 </p>
 
 ---
 
 ## 📌 نبذة عن المشروع | Overview
 
-**أوتو كار (Auto Car)** هو نظام ويب متكامل ومصمم بأسلوب عصري لإدارة مكاتب ومعارض تأجير السيارات. يوفر النظام تجربة تفاعلية سلسة للعملاء لاستعراض أسطول السيارات وحجزها وتقييمها، بالتوازي مع لوحة تحكم إدارية شمولية ومتقدمة (Admin Dashboard) تمكّن الإدارة من متابعة الحجوزات، المستخدمين، الأسطول، التقارير المالية والتشغيلية، وإشعارات النظام.
+**أوتو كار (Auto Car)** هو نظام مزدوج يجمع بين **موقع إلكتروني جاذب للعملاء** لاستعراض واستطلاع أسطول السيارات المتاحة بكل سهولة، وبين **نظام احترافي لإدارة الحجوزات** والعمليات التشغيلية الخاصة بمعارض تأجير السيارات. 
+تم تصميم النظام بأسلوب عصري ليوفر واجهة مستخدم (UI) سلسة تمكّن العميل من اختيار السيارة وحجزها في ثوانٍ، بالإضافة إلى لوحة تحكم إدارية شاملة تمنح أصحاب المعارض السيطرة الكاملة على الأسطول، طلبات الحجز، بيانات العملاء، والتقارير المالية.
 
 ---
 
