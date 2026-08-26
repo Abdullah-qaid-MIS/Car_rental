@@ -1,7 +1,7 @@
 # 🏎️ أوتو كار | Auto Car - Showroom & Rental Management System
 
 <p align="center">
-  <img src="admin/car_management_bg.png" alt="Auto Car Banner" width="100%" style="border-radius: 10px;">
+  <img src="admin/5994592237532155072_121.jpg" alt="Auto Car Banner" width="100%" style="border-radius: 10px;">
 </p>
 
 <p align="center">
