@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>واجهة عرض رقمية تفاعلية للعملاء ونظام إداري متكامل لحجوزات </b><br>
+  <b>واجهة عرض تفاعلية للعملاء ونظام إداري متكامل لحجوزات </b><br>
   Interactive Customer Vehicle Browsing & Comprehensive Rental Management System.
 </p>
 
