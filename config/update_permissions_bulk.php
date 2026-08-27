@@ -9,6 +9,12 @@ header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id']) && isset($_POST['perms'])) {
     $user_id = intval($_POST['id']);
+    
+    if ($user_id == 1) {
+        echo json_encode(['status' => 'error', 'message' => 'لا يمكن تعديل صلاحيات المدير']);
+        exit();
+    }
+
     $perms = $_POST['perms'];
 
     $allowed_columns = [

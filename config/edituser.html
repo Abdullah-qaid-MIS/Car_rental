@@ -399,11 +399,16 @@
             </div>
 
             <div id="permCard" class="permission-card">
-                <div class="perm-user-header">
+                <div class="perm-user-header" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
                     <img id="selectedUserImg" src="" alt="">
                     <div>
                         <h2 id="selectedUserName" style="font-size: 20px; font-weight: 900; color: var(--text-charcoal);">...</h2>
+                        <p id="adminWarningMsg" style="color: #dc2626; font-weight: bold; font-size: 14px; display: none;">هذا المستخدم مدير النظام ولا يمكن تعديل صلاحياته.</p>
                         <p style="opacity:0.75; font-size: 12.5px; color: var(--text-muted); font-weight: 700;">تخصيص الصلاحيات بشكل منفصل لكل قسم</p>
+                    </div>
+                    <div style="margin-right: auto; display: flex; gap: 10px;">
+                        <button type="button" id="grantAllBtn" style="padding: 8px 15px; background: #01d28e; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Cairo';"><i class="fas fa-check-double"></i> منح الكل</button>
+                        <button type="button" id="revokeAllBtn" style="padding: 8px 15px; background: #dc2626; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: 'Cairo';"><i class="fas fa-times"></i> إلغاء الكل</button>
                     </div>
                 </div>
 
@@ -604,6 +609,26 @@
                         $(this).prop('checked', false);
                     }
                 });
+
+                if (currentUserId == 1) {
+                    $('#adminWarningMsg').show();
+                    $('#permsForm input[type="checkbox"]').prop('disabled', true);
+                    $('#saveAllBtn, #grantAllBtn, #revokeAllBtn').prop('disabled', true).css('opacity', '0.5');
+                } else {
+                    $('#adminWarningMsg').hide();
+                    $('#permsForm input[type="checkbox"]').prop('disabled', false);
+                    $('#saveAllBtn, #grantAllBtn, #revokeAllBtn').prop('disabled', false).css('opacity', '1');
+                }
+            });
+
+            $('#grantAllBtn').click(function() {
+                if (currentUserId == 1) return;
+                $('#permsForm input[type="checkbox"]').prop('checked', true);
+            });
+
+            $('#revokeAllBtn').click(function() {
+                if (currentUserId == 1) return;
+                $('#permsForm input[type="checkbox"]').prop('checked', false);
             });
 
             $('#saveAllBtn').click(function() {
