@@ -124,7 +124,7 @@ System/
 ## ⚖️ حقوق الملكية الفكرية | Copyright & License
 
 > [!WARNING]
-> **جميع الحقوق محفوظة © 2026 لـ abood999888-coder**
+> **جميع الحقوق محفوظة © 2026 لـ Abdullah qaid**
 
 هذا النظام محمي بموجب قوانين حقوق الملكية الفكرية. يُمنع منعاً باتاً:
 - ❌ **النسخ أو إعادة النشر** لأي جزء من الكود البرمجي دون إذن مسبق.
@@ -138,5 +138,5 @@ System/
 <p align="center">
   <img src="https://img.shields.io/badge/Copyright-All%20Rights%20Reserved-red?style=for-the-badge&logo=adguard&logoColor=white" alt="Copyright">
   <br><br>
-  تم التطوير بشغف وحماية بواسطة <b>abood999888-coder</b> 🚀
+  تم التطوير بشغف وحماية بواسطة <b>Abdullah qaid</b> 🚀
 </p>
