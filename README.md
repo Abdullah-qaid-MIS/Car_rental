@@ -103,8 +103,7 @@ System/
    ```
 
 7. افتح التطبيق عبر المتصفح:
-   `http://localhost/car_showroom/` أو `http://localhost/Final_System/`
-
+   `http://localhost/car_showroom/`
 ---
 
 ## 📡 واجهات البرمجة | RESTful API Endpoints
